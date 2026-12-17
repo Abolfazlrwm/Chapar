@@ -1,0 +1,25 @@
+{
+  "name": "chapar-messenger-windows",
+  "productName": "Chapar",
+  "version": "1.16.0",
+  "description": "Chapar messenger for Windows",
+  "author": "Abolfazlrwm",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "io.github.abolfazlrwm.chapar.desktop",
+    "files": ["main.js", "preload.js", "rules.js", "updates.js", "setup.html", "setup.js", "tray.png", "legal/**", "fonts/**"],
+    "artifactName": "chapar-messenger-windows-setup.${ext}",
+    "electronFuses": { "runAsNode": false },
+    "nsis": { "oneClick": true, "perMachine": false }
+  },
+  "devDependencies": {
+    "electron": "45.2.1",
+    "electron-builder": "26.18.0"
+  }
+}

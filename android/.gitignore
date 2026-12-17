@@ -1,0 +1,14 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+app/build/
+release-apks/
+chapar-messenger-v1.4.1.apk
+chapar-messenger-v1.4.2.apk
+chapar-messenger-v1.4.3.apk

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-channel="published" data-theme="dark" data-accent="mono" data-wall="plain">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' wss:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="generator" content="Chapar by Abolfazlrwm · Based on Abraneh by DarkPoesidon (https://github.com/DarkPoesidon/Abraneh)">
+  <meta name="chapar-version" content="1.16.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>چاپار · Chapar</title>
+  
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <style>
+    html { background-color: #000; color-scheme: dark; }
+    html[data-theme="light"] { background-color: #fff; color-scheme: light; }
+  </style>
+  <script src="/accounts.js"></script>
+  <script src="/themes.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="چاپار">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/chapar.css">
+  <link rel="stylesheet" href="/desk.css">
+  <link rel="stylesheet" href="/themes.css">
+    <link rel="stylesheet" href="/hub.css">
+  <link rel="stylesheet" href="/suite.css">
+  <link rel="preload" href="/fonts/Vazir-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/i18n.js"></script>
+  <script defer src="/updates.js"></script>
+  <script defer src="/extras.js"></script>
+  <script defer src="/security.js"></script>
+  <script defer src="/device.js"></script>
+  <script defer src="/call-quality.js"></script>
+  <script defer src="/calls.js"></script>
+  <script defer src="/player.js"></script>
+  <script defer src="/vault.js"></script>
+  <script defer src="/transfers.js"></script>
+  <script defer src="/stream.js"></script>
+  <script defer src="/media.js"></script>
+  <script defer src="/album.js"></script>
+  <script defer src="/editor.js"></script>
+  <script defer src="/studio.js"></script>
+  <script defer src="/live.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+
+  <svg class="icon-sprite" aria-hidden="true" focusable="false"><defs>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 14.5A9.2 9.2 0 0 1 9.5 3.2a9.15 9.15 0 1 0 11.3 11.3Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol>
+      <symbol id="i-desk" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="10" rx="2"/><rect x="14" y="3" width="7" height="6" rx="2"/><rect x="3" y="17" width="7" height="4" rx="2"/><rect x="14" y="13" width="7" height="8" rx="2"/></symbol>
+      <symbol id="i-follow" viewBox="0 0 24 24"><path d="M5 21V5c5-6 9 4 15-1v10c-6 5-10-5-15 1"/></symbol>
+      <symbol id="i-fast" viewBox="0 0 24 24"><path d="M13 2 3.5 14H11L10.5 22 21 9H13z"/></symbol>
+      <symbol id="i-filters" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></symbol>
+      <symbol id="i-studio" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2.6"/><circle cx="15" cy="17" r="2.6"/></symbol>
+    <symbol id="i-global" viewBox="0 0 24 24"><path d="M20 11V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v15l5-4h2M7 8h9m-9 4h3"/><circle cx="16.5" cy="16.5" r="3.5"/><path d="m19 19 3 3"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2.4"/><rect x="14" y="3" width="7" height="7" rx="2.4"/><rect x="3" y="14" width="7" height="7" rx="2.4"/><path d="M14 17.5h7M17.5 14v7"/></symbol>
+    <symbol id="i-shot" viewBox="0 0 24 24"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-vote" viewBox="0 0 24 24"><path d="M5 18v-6m7 6V4m7 14V8" stroke-width="3"/><path d="M2 21h20"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7ZM3 10h18"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M3 3l18 18M10 5a10 10 0 0 1 12 7 14 14 0 0 1-3 4M5 6a13 13 0 0 0-3 6c5 7 9 8 15 5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9 3-.6 2.5-2 .9L4 5.7 2 9.3l1.8 1.8v1.8L2 14.7l2 3.6 2.4-.7 2 .9L9 21h6l.6-2.5 2-.9 2.4.7 2-3.6-1.8-1.8v-1.8L22 9.3l-2-3.6-2.4.7-2-.9L15 3Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-new-chat" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3Z"/><path stroke="var(--compose-plus,var(--bg-secondary))" stroke-width="2.200" d="M12 8.200v7.600M8.200 12h7.600"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5.500 6.500 6.500L9 18.500"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.500 3.800 5.500 3.800 9s-1.300 6.500-3.800 9c-2.500-2.500-3.800-5.500-3.800-9S9.500 5.500 12 3Z"/></symbol><symbol id="i-compose" viewBox="0 0 24 24"><path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M9 15l1-4L19 2l3 3-9 9-4 1Z"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16m-7-12 4 4-4 4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3Z"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 8v12h16V8M9 12h6"/><rect x="3" y="3" width="18" height="5" rx="1"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H4v16h6m3-12 4 4-4 4m-5-4h13"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-3a6 6 0 0 1 12 0v3m3-18a4 4 0 0 1 0 8m2 3a6 6 0 0 1 3 5v2"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect x="2" y="3" width="14" height="12" rx="2"/><path d="M9 15v5m-4 0h8"/><rect x="16" y="9" width="6" height="12" rx="1"/></symbol>
+    <symbol id="i-chats" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C7 3 3 6.5 3 10.8c0 2.4 1.3 4.6 3.300 6l-.8 3.700 4-2.100c.8.200 1.600.300 2.500.300 5 0 9-3.500 9-7.900S17 3 12 3Z"/></symbol><symbol id="i-contact" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.500 18.500a6 6 0 0 1 11 0"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4Z"/><path d="m16 9 5 6m0-6-5 6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4l-1-1a1 1 0 0 1 1-2h4c4 0 4-5 1-8a10 10 0 0 0-7-3Z"/><path d="M7 9h.01M11 6h.01M16 8h.01M6 14h.01"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5l-2 3Zm5 4h6"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7" cy="9" r="5"/><path d="m11 13 9 9m-5-5 3-3m0 6 3-3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 9 4v6c0 5-5 9-9 10-4-1-9-5-9-10V6l9-4Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M12 6.5h5M12 17.5h5"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7M4 12h13"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="M10 8 5 12.500l5 4.500M5 12.500h9a5 5 0 0 1 5 5V19"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="m14 4 6 6-4 1-4 6-1.500-1.500L5 20l4.500-5.500L8 13l6-4z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4h12l-2.500 4.500L18 13H6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/></symbol>
+    <symbol id="i-hide" viewBox="0 0 24 24"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="m14 8 5 4.500-5 4.500M19 12.500h-9a5 5 0 0 0-5 5V19"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  </defs></svg>
+  <div id="app-container">
+    <div id="update-banner" class="update-banner" hidden><span id="update-banner-text">نسخهٔ جدید آماده است؛ دریافت شود؟</span><button id="btn-apply-update" class="install-btn" type="button">بله، به‌روزرسانی</button><button id="btn-later-update" class="quiet-button" type="button">فعلاً نه</button></div>
+
+    <div id="server-update-banner" class="update-banner server-update-banner" hidden><span id="server-update-text"></span><button id="server-update-open" class="install-btn" type="button">بررسی و به‌روزرسانی</button><button id="server-update-later" class="quiet-button" type="button">فعلاً نه</button></div>
+
+    <!-- Auth Overlay (Login / Register) -->
+    <div id="auth-overlay" class="auth-overlay">
+      <div class="cp-access">
+        <button type="button" id="skin-login-toggle" class="icon-btn" aria-label="تغییر روز و شب" title="تغییر روز و شب"><svg class="ui-icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <div class="auth-card">
+        <div class="auth-header">
+          <img src="/icon.svg" alt="" class="auth-logo" width="66" height="66">
+          <h1 class="auth-title">پیام‌رسان چاپار</h1>
+          <p class="auth-desc">به حساب خودت وارد شو.</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab active" type="button">ورود</button>
+          <button id="tab-register" class="auth-tab" type="button">ثبت‌نام</button>
+        </div>
+
+        <p id="registration-help" class="session-help"></p>
+        <div id="auth-error" class="error-banner"></div>
+
+        <div id="auth-language-row" class="language-switch" role="group" aria-label="Language / زبان" data-no-i18n><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.500 5.500 12 3z"/></svg><button type="button" data-language="en">English</button><button type="button" data-language="fa">فارسی</button></div>
+        <form id="auth-form">
+          <div class="form-group" id="display-name-group" style="display: none;">
+            <label class="form-label" for="input-display-name">نام نمایشی</label>
+            <input type="text" id="input-display-name" class="form-input" placeholder="مثال: علی احمدی">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="input-username">نام کاربری</label>
+            <input type="text" id="input-username" class="form-input" placeholder="مثال: ali_dev" required autocomplete="username">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="input-password">رمز عبور</label>
+            <input type="password" id="input-password" class="form-input" placeholder="برای حساب تازه حداقل ۸ کاراکتر" required autocomplete="current-password">
+          </div>
+
+          <details class="form-group" id="otp-group"><summary>ورود دومرحله‌ای</summary>
+            <label class="form-label" for="input-otp">کد دومرحله‌ای؛ اگر فعال است</label>
+            <input id="input-otp" class="form-input" inputmode="numeric" autocomplete="one-time-code">
+          </details>
+
+          <button id="btn-passkey-login" class="quiet-button" type="button">ورود با کلید عبور</button><button type="submit" id="auth-submit-btn" class="btn-primary">ورود به حساب</button>
+
+          <button type="button" id="btn-auth-change-server" class="quiet-button" style="margin-top: 10px; width: 100%; font-size: 0.88rem;">تغییر سرور کلادفلر</button>
+          <p id="auth-help" class="session-help">رمز را فراموش کرده‌اید؟ از مدیر سرور لینک بازیابی بخواهید.</p>
+        </form>
+        <form id="reset-form" style="display:none">
+          <div class="form-group">
+            <label class="form-label" for="reset-password">رمز تازه</label>
+            <input type="password" id="reset-password" class="form-input" minlength="8" maxlength="1024" autocomplete="new-password" required>
+          </div>
+          <button class="btn-primary">ذخیرهٔ رمز تازه</button>
+        </form>
+        <a class="cp-credit" dir="ltr" href="/NOTICE.txt" rel="noopener" target="_blank" data-no-i18n>Based on Abraneh · DarkPoesidon</a>
+      </div>
+      </div>
+    </div>
+
+    <!-- Main Sidebar (Chat List) -->
+    <aside id="sidebar" class="sidebar" aria-label="فهرست گفتگوها">
+      <header class="sidebar-header">
+        <div class="app-brand"><img src="/icon.svg" alt=""><span>چاپار</span></div>
+        <button id="btn-main-menu" class="icon-btn" title="منوی اصلی" aria-label="منوی اصلی" aria-haspopup="menu" aria-expanded="false" aria-controls="main-menu" type="button"><svg class="main-menu-bars ui-icon" aria-hidden="true"><use href="#i-menu"/></svg><svg class="main-menu-kebab ui-icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+        <button id="btn-settings" class="user-profile-badge" title="تنظیمات حساب" aria-label="تنظیمات حساب" type="button">
+          <span id="user-avatar" class="avatar">؟</span>
+          <span class="user-info"><span id="user-display-name" class="user-name">کاربر</span><span id="user-username-badge" class="user-handle" dir="ltr">@username</span></span>
+        </button>
+        <button type="button" id="dk-home" class="icon-btn" title="میز چاپار" aria-label="میز چاپار" hidden>
+          <svg class="ui-icon" aria-hidden="true"><use href="#i-desk"/></svg><span id="dk-dot" hidden></span>
+        </button>
+        <button type="button" class="icon-btn" id="cp-studio" aria-label="تم و پس‌زمینه" title="تم و پس‌زمینه" >
+          <svg class="ui-icon" aria-hidden="true"><use href="#i-studio"/></svg>
+        </button>
+        <button id="btn-toggle-sidebar" class="icon-btn" title="جمع‌کردن فهرست گفتگوها" aria-label="جمع‌کردن فهرست گفتگوها" aria-expanded="true" aria-controls="sidebar" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-panel"/></svg></button>
+      </header>
+      <div id="main-menu" class="main-menu" role="menu" aria-label="منوی اصلی" hidden>
+          <button id="skin-toggle" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-moon"/></svg><span>تغییر روز و شب</span></button>
+          <button id="skin-chooser" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-palette"/></svg><span>تم و پس‌زمینه</span></button>
+        <button id="btn-menu-settings" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-settings"/></svg><span>تنظیمات</span></button>
+        <button id="hub-social" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-eye"/></svg><span>استوری و پروفایل</span></button>
+        <button id="hub-resources" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-install"/></svg><span>داده و حافظه</span></button>
+        <button id="hub-music" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg><span>پخش موسیقی</span></button>
+        <button id="hub-bots" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-tools"/></svg><span>ربات‌های چاپار</span></button>
+        <button id="btn-saved" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span>پیام‌های ذخیره‌شده</span></button>
+        <button id="btn-channels" class="menu-item" type="button" role="menuitem"><svg class="ui-icon" aria-hidden="true"><use href="#i-archive"/></svg><span>کانال‌های تلگرام</span></button>
+        <button id="btn-menu-group" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-users"/></svg><span>ساخت گروه</span></button>
+        <button id="btn-menu-channel" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l9 5V5L7 10H4z"/><path d="M19 9a4 4 0 0 1 0 6"/></svg><span>کانال جدید</span></button>
+        <button id="btn-menu-discover" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg><span>کانال‌های عمومی</span></button>
+        <button id="btn-menu-archive" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-archive"/></svg><span>گفتگوهای آرشیوشده</span></button>
+        <div id="install-banner" class="menu-install" hidden><button id="btn-install-pwa" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-install"/></svg><span>نصب برنامه روی دستگاه</span></button></div>
+        <button id="btn-menu-admin" class="menu-item" role="menuitem" type="button" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-settings"/></svg><span>پنل مدیریت</span><span id="admin-menu-badge" class="unread-badge" hidden></span></button>
+        <button id="btn-menu-language" class="menu-item" role="menuitem" type="button" data-no-i18n><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.500 5.500 12 3z"/></svg><span>Language / زبان</span></button>
+        <button id="btn-menu-server" class="menu-item" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-server"/></svg><span>تنظیمات سرور</span></button>
+        <div class="menu-divider"></div>
+        <button id="btn-logout" class="menu-item danger-text" role="menuitem" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-logout"/></svg><span>خروج از حساب</span></button>
+        <p class="app-version" dir="ltr">Chapar 1.16.0 · Abolfazlrwm</p><a class="app-source" dir="ltr" href="https://github.com/DarkPoesidon/Abraneh" target="_blank" rel="noopener noreferrer" data-no-i18n>Based on Abraneh · DarkPoesidon</a>
+      </div>
+      <div class="search-box">
+        <div class="search-input-wrapper"><input type="search" id="chat-filter-input" class="search-input" placeholder="جستجوی گفتگوها" aria-label="جستجوی گفتگوها"><svg class="ui-icon search-icon" aria-hidden="true"><use href="#i-search"/></svg></div>
+        <button type="button" class="icon-btn" id="cp-global" aria-label="جستجو در همهٔ گفتگوها" title="جستجو در همهٔ گفتگوها" >
+          <svg class="ui-icon" aria-hidden="true"><use href="#i-global"/></svg>
+        </button>
+        <button id="btn-open-search" class="icon-btn compose-button" title="گفتگوی جدید" aria-label="گفتگوی جدید" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-new-chat"/></svg></button>
+      </div>
+      <nav class="chat-filters" aria-label="نمایش گفتگوها"><div id="chat-list-filters" class="chat-list-filters" role="group" aria-label="فیلتر گفتگوها"><button type="button" data-chat-filter="all" aria-pressed="true">همه</button><button type="button" data-chat-filter="unread" aria-pressed="false">نخوانده‌ها</button><button type="button" data-chat-filter="groups" aria-pressed="false">گروه‌ها</button><button type="button" data-chat-filter="channels" aria-pressed="false">کانال‌ها</button><button type="button" data-chat-filter="pinned" aria-pressed="false">سنجاق‌ها</button><button type="button" data-chat-filter="drafts" aria-pressed="false">پیش‌نویس‌ها</button></div><button type="button" id="dk-filters" class="icon-btn" title="همهٔ فیلترها و پوشه‌ها" aria-label="همهٔ فیلترها و پوشه‌ها" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-filters"/></svg></button><button id="btn-archive" class="archive-button" type="button" aria-pressed="false" aria-label="گفتگوهای آرشیوشده" title="گفتگوهای آرشیوشده"><span class="archive-tile"><svg class="ui-icon" aria-hidden="true"><use href="#i-archive"/></svg></span><span id="archive-label">آرشیو</span></button></nav>
+      <div id="chats-list" class="chats-list" role="group" aria-label="گفتگوها"></div>
+      <nav id="bottom-nav" class="bottom-nav" aria-label="پیمایش اصلی">
+        <button id="nav-chats" class="nav-item" type="button" aria-current="page"><svg class="ui-icon" aria-hidden="true"><use href="#i-chats"/></svg><span>گفتگوها</span></button>
+        <button id="nav-contacts" class="nav-item" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-contact"/></svg><span>مخاطبان</span></button>
+        <button id="nav-settings" class="nav-item" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-settings"/></svg><span>تنظیمات</span></button>
+        <button id="nav-profile" class="nav-item" type="button"><span id="nav-avatar" class="avatar">؟</span><span>پروفایل</span></button>
+      </nav>
+      <div id="dk-grip" role="separator" aria-orientation="vertical" aria-controls="sidebar" tabindex="0" aria-label="پهنای فهرست گفتگوها" hidden></div>
+    </aside>
+
+    <!-- Main Chat Window -->
+    <main id="chat-main" class="chat-main">
+      
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-chat-state">
+        <img src="/icon.svg" width="84" height="84" alt="Chapar">
+        <h3>یک گفتگو را برای شروع انتخاب کنید</h3>
+        <p class="cp-keyboard-hint"><kbd dir="ltr">Ctrl K</kbd> جستجوی گفتگوها</p>
+        <div class="cp-welcome"><button id="cp-new-chat" class="btn-primary" type="button">گفتگوی جدید</button><button id="cp-customize" class="quiet-button" type="button">استودیوی چاپار</button></div>
+      </div>
+
+      <!-- Active Chat Container -->
+      <div id="active-chat-wrapper" style="display: none; height: 100%; flex-direction: column;">
+        <header class="chat-header">
+          <div class="chat-header-info">
+            <button id="btn-back-to-chats" class="back-btn" title="بازگشت" aria-label="بازگشت به فهرست گفتگوها" type="button">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div id="chat-header-avatar" class="avatar" style="width: 38px; height: 38px; font-size: 0.95rem;">؟</div>
+            <div>
+              <div id="active-chat-title" class="chat-header-title">نام گفتگو</div>
+              <div id="active-chat-status" class="chat-status">
+                <span id="status-indicator-dot" class="status-dot"></span>
+                <span id="status-text">متصل</span>
+              </div>
+            </div>
+          </div>
+          <div class="header-actions"><button id="btn-message-search" class="icon-btn" type="button" aria-label="جستجو در گفتگو" title="جستجو در گفتگو"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg></button><button id="btn-chat-details" class="icon-btn" type="button" aria-label="گزینه‌های گفتگو" title="گزینه‌های گفتگو"><svg class="ui-icon" aria-hidden="true"><use href="#i-more"/></svg></button><button id="btn-add-members" class="icon-btn" type="button" style="display: none;" aria-label="افزودن عضو" title="افزودن عضو"><svg class="ui-icon" aria-hidden="true"><use href="#i-users"/></svg></button></div>
+        </header>
+
+        <button id="btn-pinned-message" class="pinned-message" type="button" hidden></button>
+        <button id="btn-load-older" class="history-button" type="button" hidden>پیام‌های قبلی</button>
+        <button id="btn-first-unread" class="history-button" type="button" hidden>اولین پیام نخوانده</button>
+        <div id="messages-container" class="messages-container" role="log" aria-label="پیام‌ها">
+          <!-- Messages will be rendered here -->
+        </div>
+
+        <button id="btn-load-newer" class="history-button" type="button" hidden>پیام‌های بعدی</button>
+        <div id="typing-bar" class="typing-indicator-bar"></div>
+        <div id="chat-error" class="chat-error" role="status" aria-live="polite"></div>
+
+        <div id="composer-context" class="composer-context" hidden><span id="composer-label"></span><button id="btn-cancel-context" class="icon-btn" type="button" aria-label="لغو پاسخ یا ویرایش"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <div id="secure-bar" class="secure-bar" role="status" hidden></div>
+        <footer class="chat-input-area">
+          <button type="button" class="icon-btn" id="cp-tools" aria-label="ابزارهای گفتگو" title="ابزارهای گفتگو" >
+          <svg class="ui-icon" aria-hidden="true"><use href="#i-tools"/></svg>
+        </button>
+          <textarea id="message-input" dir="auto" class="message-input" rows="1" placeholder="پیام" aria-label="پیام خود را بنویسید؛ Enter برای ارسال"></textarea>
+          <button id="btn-send-message" class="send-btn" title="ارسال" aria-label="ارسال" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </footer>
+      </div>
+
+    </main>
+
+    <div id="sessions-modal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="sessions-title" style="display:none;">
+      <div class="modal-card">
+        <div class="modal-header"><h3 id="sessions-title">دستگاه‌های متصل</h3><button id="btn-close-sessions" class="icon-btn" type="button" aria-label="بستن"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <div class="modal-body">
+          <p class="session-help">نشست‌های فعال حساب شما؛ نام دستگاه از اطلاعات مرورگر گرفته شده است.</p>
+          <div id="sessions-list"></div>
+          <p id="sessions-error" class="chat-error" role="status"></p>
+          <button id="btn-revoke-others" class="btn-primary" type="button">خروج از سایر دستگاه‌ها</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Search Users to Start New Chat -->
+    <div id="search-modal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="search-modal-title">شروع گفتگوی جدید</h3>
+          <button id="btn-close-modal" class="icon-btn" type="button" aria-label="بستن"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="modal-body">
+          <button id="btn-group-mode" class="install-btn" type="button">ساخت گروه</button>
+          <button id="btn-secure-mode" class="install-btn" type="button">گفتگوی امن جدید</button>
+          <input id="group-title-input" class="form-input group-title-input" type="text" maxlength="100" placeholder="نام گروه" aria-label="نام گروه" hidden>
+          <div class="search-input-wrapper" style="margin-bottom: 12px;">
+            <input type="text" id="modal-search-input" class="search-input" placeholder="جستجوی نام کاربری...">
+          </div>
+          <div id="selected-members" class="selected-members"></div>
+          <div id="search-results-list">
+            <!-- Search Results -->
+          </div>
+          <button id="btn-save-group" class="btn-primary" type="button" hidden>ساخت گروه</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="feature-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="feature-title" style="display:none"><div class="modal-card feature-card"><div class="modal-header"><button id="btn-settings-back" class="icon-btn" type="button" aria-label="بازگشت به تنظیمات" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-back"/></svg></button><h3 id="feature-title"></h3><button id="btn-close-feature" class="icon-btn" type="button" aria-label="بستن"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="modal-body"><div id="feature-content"></div><div id="settings-navigation" class="settings-list" hidden><div class="cp-settings-search"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="cp-find-setting" placeholder="جستجو در تنظیمات" aria-label="جستجو در تنظیمات"></div>
+<button id="settings-studio" type="button" class="settings-row"><svg class="ui-icon" aria-hidden="true"><use href="#i-studio"/></svg><span><strong>تم و پس‌زمینه</strong><small>استودیوی چاپار، پوشه‌ها و میان‌برها</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-profile" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-user"/></svg><span><strong>ویرایش پروفایل</strong><small>نام، عکس و دربارهٔ من</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-data" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-install"/></svg><span><strong>داده و حافظه</strong><small>مصرف اینترنت، حافظهٔ گفتگوها و انتقال فایل</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-appearance" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-palette"/></svg><span><strong>ظاهر و نوشته‌ها</strong><small>پوستهٔ برنامه و اندازهٔ پیام‌ها</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-language-row" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-globe"/></svg><span><strong data-no-i18n>Language / زبان</strong><small>فارسی / English</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-notifications" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-bell"/></svg><span><strong>اعلان‌ها</strong><small>اجازهٔ اعلان و نمایش متن پیام</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="btn-sessions" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-device"/></svg><span><strong>دستگاه‌های من</strong><small>نشست‌های فعال و خروج از دستگاه‌های دیگر</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-password" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-key"/></svg><span><strong>رمز عبور و امنیت</strong><small>تغییر رمز ورود به حساب</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-blocks" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>افراد مسدودشده</strong><small>بررسی و برداشتن مسدودیت مخاطبان</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-updates" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-install"/></svg><span><strong>به‌روزرسانی</strong><small>نسخهٔ جدید و روش دریافت آپدیت</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-telegram" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-archive"/></svg><span><strong>اتصال تلگرام</strong><small>ربات کانال‌های خصوصی و مدیریت‌شده</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-discovery" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-user"/></svg><span><strong>کاربران سرورهای دیگر</strong><small>نشانی حساب و اجازهٔ پیدا شدن</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-security" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-key"/></svg><span><strong>کلید عبور و ورود دومرحله‌ای</strong><small>Passkey، کد یک‌بارمصرف و بازیابی</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-secure" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>دستگاه‌های گفتگوی امن</strong><small>افزودن دستگاه و فایل بازیابی</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-backup" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-archive"/></svg><span><strong>پشتیبان سرویس</strong><small>فقط مدیر؛ فایل رمز‌شده</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-federation" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-server"/></svg><span><strong>اتصال سرورهای امن</strong><small>فقط مدیر؛ اثرانگشت و سرور مجاز</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-admin" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-server"/></svg><span><strong>مدیریت سرویس</strong><small>ثبت‌نام، دعوت‌نامه‌ها و گزارش‌ها</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><button id="settings-server" class="settings-row" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-server"/></svg><span><strong>سرور کلادفلر</strong><small>تغییر یا مدیریت نشانی سرور</small></span><svg class="ui-icon row-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button></div><p id="feature-status" class="feature-status" role="status" aria-live="polite"></p></div></div></div>
+
+  </div>
+
+</body>
+</html>

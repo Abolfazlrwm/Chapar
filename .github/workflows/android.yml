@@ -1,0 +1,98 @@
+name: Android app
+on:
+  pull_request:
+    paths: ['android/**', 'tests/android/**', 'package.json', '.github/workflows/android.yml']
+  push:
+    branches: [main]
+    paths: ['android/**', 'tests/android/**', 'package.json', '.github/workflows/android.yml']
+  workflow_call:
+    secrets:
+      ANDROID_KEYSTORE_B64: { required: true }
+      ANDROID_KEYSTORE_PASSWORD: { required: true }
+      ANDROID_KEY_ALIAS: { required: true }
+      ANDROID_KEY_PASSWORD: { required: true }
+  workflow_dispatch:
+permissions:
+  contents: read
+# A newer push replaces a run still going for the same branch.
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Restore the signing keys
+        if: startsWith(github.ref, 'refs/tags/installer-v')
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE" || { echo "::error::Missing Android signing keys"; exit 1; }
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/chapar-release.keystore"
+      - run: chmod +x gradlew
+      - name: Test and build the universal APK
+        env:
+          CHAPAR_KEYSTORE_FILE: ${{ startsWith(github.ref, 'refs/tags/installer-v') && format('{0}/chapar-release.keystore', runner.temp) || '' }}
+          CHAPAR_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CHAPAR_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          CHAPAR_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew lintDebug testDebugUnitTest assembleRelease --no-daemon
+      - name: Sign and verify the release APK
+        if: startsWith(github.ref, 'refs/tags/installer-v')
+        env:
+          CHAPAR_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CHAPAR_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          CHAPAR_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          apk=app/build/outputs/apk/release/app-release.apk
+          # A new application identity has its own single signing lineage.
+          "$apksigner" verify --print-certs --min-sdk-version 21 "$apk"
+      - name: Remove the signing keys
+        if: always()
+        run: rm -f "$RUNNER_TEMP/chapar-release.keystore"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disk-size: 2G
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: sh tests/android/smoke.sh android/app/build/outputs/apk/release/app-release.apk android-smoke.png
+      - uses: actions/upload-artifact@v4
+        if: failure() && !startsWith(github.ref, 'refs/tags/installer-v')
+        continue-on-error: true
+        with:
+          name: android-smoke
+          path: |
+            android-smoke.png
+            smoke-logcat.txt
+          if-no-files-found: ignore
+      - run: cp app/build/outputs/apk/release/app-release.apk chapar-messenger-android-universal.apk
+      - uses: actions/upload-artifact@v4
+        if: ${{ !startsWith(github.ref, 'refs/tags/installer-v') && github.event_name != 'pull_request' }}
+        with:
+          name: android-apk
+          path: android/chapar-messenger-android-universal.apk
+          if-no-files-found: error
+      - uses: actions/cache/save@v4
+        if: startsWith(github.ref, 'refs/tags/installer-v')
+        with:
+          path: android/chapar-messenger-android-universal.apk
+          key: release-${{ github.run_id }}-android
+          enableCrossOsArchive: true

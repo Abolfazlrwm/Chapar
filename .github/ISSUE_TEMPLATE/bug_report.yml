@@ -1,0 +1,50 @@
+name: گزارش اشکال · Bug report
+description: چیزی درست کار نمی‌کند · Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        پیش از ارسال، رمز، توکن، شماره یا پیام خصوصی را از متن و تصویرها پاک کن. اشکال امنیتی را این‌جا ننویس؛ [سیاست امنیتی](../blob/main/SECURITY.md) را ببین.
+        Remove passwords, tokens, phone numbers and private messages first. Do not report security issues here; see the [security policy](../blob/main/SECURITY.md).
+  - type: dropdown
+    id: platform
+    attributes:
+      label: کجا؟ · Where?
+      multiple: true
+      options:
+        - وب / Web
+        - اپ اندروید / Android app
+        - اپ ویندوز / Windows app
+        - سرور یا نصب‌کننده / Server or installer
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: نسخه · Version
+      description: پایین منوی اصلی یا تنظیمات نوشته شده است · Shown at the bottom of the main menu or settings
+      placeholder: "1.16.0"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: مراحل بازسازی · Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: انتظار داشتی چه شود و چه شد؟ · What did you expect, and what happened?
+    validations:
+      required: true
+  - type: textarea
+    id: device
+    attributes:
+      label: دستگاه و شبکه · Device and network
+      description: مدل گوشی یا نسخهٔ ویندوز، مرورگر، وای‌فای یا سیم‌کارت، پروکسی · Phone model or Windows version, browser, Wi-Fi or mobile data, proxy

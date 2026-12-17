@@ -1,0 +1,45 @@
+{
+  "name": "chapar-messenger",
+  "version": "1.16.0",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "scripts": {
+    "installer:build": "node scripts/build-installer.mjs",
+    "installer:start": "node dist/CHAPAR-Installer/start.mjs",
+    "test:installer": "node --test tests/installer.test.mjs tests/termux-bootstrap.test.mjs tests/installer-domain.test.mjs tests/backup-restore.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-concurrency=1 tests/*.test.cjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init:local": "wrangler d1 execute messenger-db --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute messenger-db --remote --file=./schema.sql",
+    "web:secure": "esbuild public/secure.js --outfile=public/secure.bundle.js --bundle --platform=browser --target=es2022 --format=iife --external:@noble/* --charset=utf8 --minify",
+    "predev": "npm run web:secure",
+    "predeploy": "npm run web:secure",
+    "identity:check": "node scripts/identity.mjs --check",
+    "demo": "node scripts/demo.mjs",
+    "predemo": "npm run web:secure",
+    "test:chapar": "node --test tests/chapar*.test.cjs",
+    "check:rows": "node scripts/check-chat-cost.mjs",
+    "check:idle": "node tests/browser/idle-cost.mjs",
+    "test:114": "node tests/browser/transfers.mjs && node tests/browser/resources.mjs && node tests/browser/message-list-performance.mjs && node tests/browser/search-filters.mjs && node tests/browser/quality.mjs",
+    "test:browser": "node tests/browser/chapar.mjs && node tests/browser/desk.mjs && node tests/browser/chat-list-churn.mjs && node tests/browser/themes.mjs && node tests/browser/reconnect.mjs && node tests/browser/web-sync.mjs && node tests/browser/hub.mjs",
+    "test:115": "node tests/browser/durable-transfers.mjs && node tests/browser/transfer-consent.mjs && node tests/browser/streaming.mjs && node tests/browser/albums.mjs && node tests/browser/editor.mjs && node tests/browser/accounts.mjs && node tests/browser/transfers.mjs",
+    "test:116": "node tests/browser/screen-share.mjs && node tests/browser/album-viewer.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261028.1",
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261023.1-beta",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.154.0"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "2.0.0",
+    "@simplewebauthn/server": "14.0.3",
+    "ts-mls": "1.6.4"
+  },
+  "author": "Abolfazlrwm",
+  "description": "Chapar — independent self-hosted messaging based on Abraneh",
+  "private": true
+}
