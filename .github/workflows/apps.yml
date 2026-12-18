@@ -23,6 +23,10 @@ jobs:
   desktop-windows:
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      # Optional Authenticode certificate (.pfx as base64) and its password.
+      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -46,12 +50,30 @@ jobs:
           key: tauri-tools-${{ runner.os }}-v1
       - run: npm ci --ignore-scripts
       - run: npm run build:web
+      - name: Code signing (only when a certificate is configured)
+        if: env.WINDOWS_CERTIFICATE != ''
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "chapar-signing.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
+          if (-not $signtool) { throw "signtool.exe not found" }
+          $config = @{ bundle = @{ windows = @{ signCommand = @{
+            cmd = $signtool
+            args = @("sign", "/fd", "SHA256", "/f", $pfx, "/p", $env:WINDOWS_CERTIFICATE_PASSWORD,
+                     "/tr", "http://timestamp.digicert.com", "/td", "SHA256", "%1")
+          } } } }
+          $path = Join-Path $env:RUNNER_TEMP "tauri.signing.json"
+          $config | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $path
+          "TAURI_SIGNING_CONFIG=$path" >> $env:GITHUB_ENV
       - name: Build installer
         working-directory: apps/desktop
         # Retries ride out short network outages while Tauri fetches its bundler tools.
         run: |
+          $extra = @()
+          if ($env:TAURI_SIGNING_CONFIG) { $extra = @("--config", $env:TAURI_SIGNING_CONFIG) }
           for ($attempt = 1; $attempt -le 3; $attempt++) {
-            npx --yes @tauri-apps/cli@2 build
+            npx --yes @tauri-apps/cli@2 build @extra
             if ($LASTEXITCODE -eq 0) { exit 0 }
             Write-Host "Build attempt $attempt failed; retrying in 30 s"
             Start-Sleep -Seconds 30

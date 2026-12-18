@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 — Calls everywhere and account security
+
+- **Calls behind strict networks**: built-in support for Cloudflare Realtime TURN (free up to
+  1,000 GB a month). The server issues one-day relay credentials per call; enable it with
+  `npm run turn -- <key id> <token>`, no app update needed.
+- **Change password** in Settings (`POST /v2/me/password`); every other device is signed out.
+- **Windows code signing ready**: the installer is signed automatically once a certificate is
+  added as the `WINDOWS_CERTIFICATE` secret.
+- More reliable Windows builds (cached bundler tools, retries).
+
 ## 2.1.0 — Secret chats and Android background notifications
 
 - **Secret chats**: end-to-end encrypted direct conversations. Text, photos, videos, files and voice
