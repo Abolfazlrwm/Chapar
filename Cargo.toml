@@ -1,0 +1,26 @@
+# Copyright (c) 2026 Abolfazlrwm
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/server"]
+exclude = ["apps"]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+rust-version = "1.80"
+authors = ["Abolfazlrwm"]
+license-file = "LICENSE"
+repository = "https://github.com/Abolfazlrwm/Chapar"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+hmac = "0.12"
+base64 = "0.22"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1

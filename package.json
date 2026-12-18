@@ -1,0 +1,32 @@
+{
+  "name": "chapar",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Chapar — fast, lightweight self-hosted messenger (Rust on Cloudflare Workers)",
+  "author": "Abolfazlrwm",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build:v2": "cd crates/server && worker-build --release",
+    "test:v2:core": "cargo test -p chapar-core",
+    "test:v2": "node --test --test-concurrency=1 tests/v2/*.test.mjs",
+    "build:web": "node scripts/v2/build-web.mjs",
+    "typecheck:web": "tsc -p web/tsconfig.json",
+    "test:web": "node --test --test-concurrency=1 tests/v2/web.e2e.mjs",
+    "deploy:v2": "node scripts/v2/deploy.mjs",
+    "migrate:v1": "node scripts/v2/migrate-v1.mjs"
+  },
+  "dependencies": {
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261023.1-beta",
+    "playwright-core": "1.66.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.154.0"
+  }
+}

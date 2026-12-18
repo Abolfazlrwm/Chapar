@@ -1,0 +1,317 @@
+// Copyright (c) 2026 Abolfazlrwm
+// Browser test of the Chapar 2 web client against the real Worker build.
+//   npm run build:v2 && npm run build:web && npm run test:web
+// Uses Chrome through playwright-core (CHROME_PATH overrides the location).
+import { after, before, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { dirname, extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { deflateSync } from "node:zlib";
+import { chromium } from "playwright-core";
+import { startServer, stopServer } from "./harness.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const dist = join(root, "web", "dist");
+const shots = process.env.SCREENSHOT_DIR;
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".webmanifest": "application/manifest+json",
+};
+
+function chromePath() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+  ];
+  return candidates.find((path) => path && existsSync(path));
+}
+
+/** A solid-colour PNG, so the browser can decode it and build a thumbnail. */
+function png(width, height, [r, g, b]) {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (buffer) => {
+    let c = 0xffffffff;
+    for (const byte of buffer) c = crcTable[(c ^ byte) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const sum = Buffer.alloc(4);
+    sum.writeUInt32BE(crc(body));
+    return Buffer.concat([length, body, sum]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;
+  header[9] = 2;
+  const rows = [];
+  for (let y = 0; y < height; y += 1) {
+    rows.push(Buffer.from([0]));
+    rows.push(Buffer.from(Array.from({ length: width }, () => [r, g, b]).flat()));
+  }
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(Buffer.concat(rows))),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+function wav(seconds = 1) {
+  const rate = 8000;
+  const samples = rate * seconds;
+  const buffer = Buffer.alloc(44 + samples);
+  buffer.write("RIFF", 0);
+  buffer.writeUInt32LE(36 + samples, 4);
+  buffer.write("WAVEfmt ", 8);
+  buffer.writeUInt32LE(16, 16);
+  buffer.writeUInt16LE(1, 20);
+  buffer.writeUInt16LE(1, 22);
+  buffer.writeUInt32LE(rate, 24);
+  buffer.writeUInt32LE(rate, 28);
+  buffer.writeUInt16LE(1, 32);
+  buffer.writeUInt16LE(8, 34);
+  buffer.write("data", 36);
+  buffer.writeUInt32LE(samples, 40);
+  for (let i = 0; i < samples; i += 1) buffer[44 + i] = 128 + Math.round(60 * Math.sin(i / 6));
+  return buffer;
+}
+
+let api;
+let web;
+let webUrl;
+let browser;
+
+before(async () => {
+  if (!existsSync(join(dist, "index.html"))) throw new Error("Run `npm run build:web` first");
+  const executablePath = chromePath();
+  if (!executablePath) throw new Error("Chrome not found; set CHROME_PATH");
+  api = String(await startServer({ http: true })).replace(/\/$/, "");
+  web = createServer((req, res) => {
+    const path = new URL(req.url, "http://x").pathname;
+    const file = join(dist, path === "/" ? "index.html" : path);
+    const target = existsSync(file) && !file.endsWith(dist) ? file : join(dist, "index.html");
+    res.writeHead(200, { "content-type": TYPES[extname(target)] ?? "application/octet-stream" });
+    res.end(readFileSync(target));
+  });
+  await new Promise((resolve) => web.listen(0, "127.0.0.1", resolve));
+  webUrl = `http://127.0.0.1:${web.address().port}/?api=${encodeURIComponent(api)}`;
+  browser = await chromium.launch({
+    executablePath,
+    headless: true,
+    args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
+  });
+  if (shots) mkdirSync(shots, { recursive: true });
+});
+
+after(async () => {
+  await browser?.close();
+  web?.close();
+  await stopServer();
+});
+
+async function user(name) {
+  const context = await browser.newContext({
+    locale: "fa-IR",
+    viewport: { width: 1280, height: 800 },
+    permissions: ["microphone", "camera"],
+  });
+  const page = await context.newPage();
+  page.on("pageerror", (error) => console.error(`[${name}] page error:`, error.message));
+  await page.goto(webUrl);
+  return { context, page, name, username: `${name}${Date.now().toString(36)}`.slice(0, 20) };
+}
+
+async function signUp(person, displayName) {
+  const { page } = person;
+  await page.getByRole("tab", { name: "ثبت‌نام" }).click();
+  await page.locator('input[name="username"]').fill(person.username);
+  await page.locator('input[name="display_name"]').fill(displayName);
+  await page.locator('input[name="password"]').fill("correct horse battery");
+  await page.getByTestId("auth-submit").click();
+  await page.getByTestId("search").waitFor();
+}
+
+async function send(page, text) {
+  await page.getByTestId("composer").fill(text);
+  await page.getByTestId("send").click();
+}
+
+const snap = async (page, name) => shots && page.screenshot({ path: join(shots, `${name}.png`) });
+
+describe("Chapar 2 web client", () => {
+  test("two people chat live, share an album, edit, switch themes and accounts, and send while offline", async () => {
+    const alice = await user("alice");
+    const bob = await user("bob");
+    await signUp(alice, "آلیس");
+    await signUp(bob, "باب");
+
+    // Alice finds Bob and starts a chat.
+    await alice.page.getByTestId("search").fill(bob.username);
+    await alice.page.getByTestId(`result-${bob.username}`).click();
+    await alice.page.getByTestId("chat").waitFor();
+    await send(alice.page, "سلام باب! این اولین پیام چاپار ۲ است.");
+    await alice.page.getByTestId("message").filter({ hasText: "اولین پیام" }).waitFor();
+
+    // Bob sees the new conversation with an unread badge, opens it, Alice sees "read".
+    const bobItem = bob.page.locator('[data-testid^="conversation-"]').first();
+    await bobItem.getByTestId("unread").waitFor();
+    await bobItem.click();
+    await bob.page.getByTestId("message").filter({ hasText: "اولین پیام" }).waitFor();
+    await alice.page.getByTestId("read").first().waitFor({ timeout: 10_000 });
+
+    // Typing indicator and a live reply.
+    await bob.page.getByTestId("composer").fill("دارم می‌نویسم");
+    await alice.page.getByTestId("chat-status").filter({ hasText: "در حال نوشتن" }).waitFor();
+    await bob.page.getByTestId("send").click();
+    await alice.page.getByTestId("message").filter({ hasText: "دارم می‌نویسم" }).waitFor();
+
+    // Album of two photos with a caption; Bob gets both and the gallery lists them.
+    await alice.page.getByTestId("file-input").setInputFiles([
+      { name: "red.png", mimeType: "image/png", buffer: png(64, 48, [220, 40, 60]) },
+      { name: "blue.png", mimeType: "image/png", buffer: png(48, 64, [40, 90, 220]) },
+    ]);
+    await alice.page.getByTestId("chosen-files").waitFor();
+    await send(alice.page, "عکس‌های سفر https://example.com/trip");
+    const album = bob.page.getByTestId("album").last();
+    await album.waitFor({ timeout: 15_000 });
+    assert.equal(await album.getByTestId("photo").count(), 2);
+    await bob.page.waitForFunction(() =>
+      [...document.querySelectorAll('[data-testid="album"] img.full')].length >= 2 &&
+      [...document.querySelectorAll('[data-testid="album"] img.full')].every((img) => img.complete && img.naturalWidth > 0),
+    );
+    await album.getByTestId("photo").first().click();
+    const viewer = bob.page.getByTestId("lightbox");
+    await viewer.waitFor();
+    await bob.page.keyboard.press("Escape");
+    await viewer.waitFor({ state: "detached" });
+    await bob.page.getByTestId("open-gallery").click();
+    await bob.page.getByTestId("gallery-item").nth(1).waitFor();
+    await bob.page.getByTestId("tab-links").click();
+    await bob.page.getByTestId("gallery-link").filter({ hasText: "example.com/trip" }).waitFor();
+    await snap(bob.page, "chapar2-chat-light");
+
+    // Edit propagates live.
+    const first = alice.page.getByTestId("message").filter({ hasText: "اولین پیام" });
+    await first.hover();
+    await first.getByTestId("edit").click();
+    await alice.page.getByTestId("composer").fill("سلام باب! (ویرایش شد)");
+    await alice.page.getByTestId("send").click();
+    const edited = bob.page.getByTestId("message").filter({ hasText: "(ویرایش شد)" });
+    await edited.waitFor();
+    assert.equal((await edited.locator(".text").innerText()).trim(), "سلام باب! (ویرایش شد)");
+
+    // Themes.
+    await alice.page.getByTestId("menu").click();
+    await alice.page.getByTestId("theme-amber").click();
+    assert.equal(await alice.page.evaluate(() => document.documentElement.dataset.theme), "amber");
+    await alice.page.getByTestId("theme-dark").click();
+    await snap(alice.page, "chapar2-settings-dark");
+
+    // Weak network: a message written offline is queued and delivered on reconnect.
+    await alice.page.getByTestId("menu").click();
+    await alice.context.setOffline(true);
+    await send(alice.page, "این را آفلاین نوشتم");
+    await alice.page.getByTestId("pending").waitFor();
+    await alice.context.setOffline(false);
+    await bob.page.getByTestId("message").filter({ hasText: "این را آفلاین نوشتم" }).waitFor({ timeout: 40_000 });
+    await alice.page.getByTestId("pending").waitFor({ state: "detached", timeout: 40_000 });
+
+    // Multi-account: add Carol on Alice's browser, then switch back to Alice.
+    await alice.page.getByTestId("menu").click();
+    await alice.page.getByTestId("add-account").click();
+    const carol = { page: alice.page, username: `carol${Date.now().toString(36)}`.slice(0, 20) };
+    await signUp(carol, "کارول");
+    await alice.page.getByTestId("menu").click();
+    await alice.page.getByTestId(`account-${alice.username}`).click();
+    await alice.page.locator('[data-testid^="conversation-"]').first().waitFor();
+    await alice.page.getByTestId("menu").click();
+    assert.equal(await alice.page.getByTestId("accounts").locator("li").count(), 2);
+    await snap(alice.page, "chapar2-accounts");
+
+    await alice.context.close();
+    await bob.context.close();
+  });
+
+  test("calls, channels, music queue, stories and bots", async () => {
+    const alice = await user("calla");
+    const bob = await user("callb");
+    await signUp(alice, "آلیس");
+    await signUp(bob, "باب");
+    await alice.page.getByTestId("search").fill(bob.username);
+    await alice.page.getByTestId(`result-${bob.username}`).click();
+    await send(alice.page, "تماس بگیریم؟");
+    await bob.page.locator('[data-testid^="conversation-"]').first().click();
+
+    // Voice call: ring, accept, both sides connected, hang up.
+    await alice.page.getByTestId("call-voice").click();
+    await bob.page.getByTestId("call-accept").click({ timeout: 15_000 });
+    await alice.page.getByTestId("call-status").filter({ hasText: /\d:\d\d/ }).waitFor({ timeout: 20_000 });
+    await bob.page.getByTestId("call-status").filter({ hasText: /\d:\d\d/ }).waitFor({ timeout: 20_000 });
+    await snap(bob.page, "chapar2-call");
+    await alice.page.getByTestId("call-hangup").click();
+    await bob.page.getByTestId("call").waitFor({ state: "detached", timeout: 15_000 });
+
+    // Music: two tracks become a queue in the player.
+    await alice.page.getByTestId("file-input").setInputFiles([
+      { name: "آهنگ یک.wav", mimeType: "audio/wav", buffer: wav(2) },
+      { name: "آهنگ دو.wav", mimeType: "audio/wav", buffer: wav(2) },
+    ]);
+    await alice.page.getByTestId("send").click();
+    const tracks = bob.page.getByTestId("track");
+    await tracks.nth(1).waitFor({ timeout: 15_000 });
+    await tracks.first().click();
+    await bob.page.getByTestId("player-title").filter({ hasText: "آهنگ یک" }).waitFor();
+    await bob.page.getByTestId("player-queue").click();
+    assert.equal(await bob.page.locator(".queue li").count(), 2);
+    await bob.page.locator(".queue li").nth(1).locator(".link").click();
+    await bob.page.getByTestId("player-title").filter({ hasText: "آهنگ دو" }).waitFor();
+
+    // Stories: Alice posts, Bob (a contact) watches.
+    await alice.page.getByTestId("story-input").setInputFiles({ name: "s.png", mimeType: "image/png", buffer: png(60, 100, [250, 180, 30]) });
+    await alice.page.getByTestId(`story-${alice.username}`).waitFor({ timeout: 15_000 });
+    await bob.page.reload();
+    await bob.page.getByTestId(`story-${alice.username}`).click({ timeout: 15_000 });
+    await bob.page.getByTestId("story-viewer").waitFor();
+    await bob.page.getByTestId("story-viewer").locator("header .icon").last().click();
+
+    // Channel: Alice creates a public one; Bob finds it with #, joins, can only read.
+    const handle = `ch${Date.now().toString(36)}`;
+    await alice.page.getByTestId("new-group").click();
+    await alice.page.getByTestId("kind-channel").click();
+    await alice.page.getByTestId("group-title").fill("کانال آزمایشی");
+    await alice.page.getByTestId("channel-handle").fill(handle);
+    await alice.page.getByTestId("group-create").click();
+    await alice.page.getByTestId("chat-status").filter({ hasText: handle }).waitFor();
+    await send(alice.page, "اولین پست کانال");
+    await bob.page.getByTestId("search").fill(`#${handle.slice(0, 6)}`);
+    await bob.page.getByTestId(`channel-${handle}`).click();
+    await bob.page.getByTestId("message").filter({ hasText: "اولین پست کانال" }).waitFor();
+    await bob.page.getByTestId("readonly").waitFor();
+
+    // Bots: create one and see its token once.
+    await alice.page.getByTestId("menu").click();
+    await alice.page.getByTestId("bot-name").fill(`w${Date.now().toString(36)}_bot`);
+    await alice.page.getByTestId("bot-create").click();
+    const token = await alice.page.getByTestId("bot-token").locator("code").innerText();
+    assert.match(token, /^chp2_/);
+
+    await alice.context.close();
+    await bob.context.close();
+  });
+});

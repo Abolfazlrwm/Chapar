@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Abolfazlrwm
+name = "chapar-v2"
+main = "build/index.js"
+compatibility_date = "2026-10-01"
+
+[build]
+command = "worker-build --release"
+
+# The web client (npm run build:web). API routes reach the Worker first;
+# everything else is a static file or the single-page app.
+[assets]
+directory = "../../web/dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/v2/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "chapar-v2"
+# Replace with the id printed by `wrangler d1 create chapar-v2` before deploying.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[durable_objects]
+bindings = [
+  { name = "CONVERSATION", class_name = "Conversation" },
+  { name = "INBOX", class_name = "Inbox" },
+  { name = "MEDIA", class_name = "MediaStore" },
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Conversation", "Inbox"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["MediaStore"]
+
+# Secrets (set with `wrangler secret put`, or in .dev.vars locally):
+#   MEDIA_SIGNING_KEY  at least 32 random characters; signs media links.
+#   VAPID_PRIVATE_KEY  optional; enables Web Push (scripts/v2/generate-vapid.mjs).
+#   VAPID_SUBJECT      optional contact, e.g. mailto:admin@example.com
+#   ADMIN_USERNAMES    comma-separated usernames with access to /v2/admin
+#   TURN_URLS, TURN_USERNAME, TURN_CREDENTIAL  optional TURN relay for calls

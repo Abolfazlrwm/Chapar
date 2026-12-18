@@ -1,0 +1,109 @@
+# Copyright (c) 2026 Abolfazlrwm
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "tests/v2/**"
+      - "web/**"
+      - "scripts/v2/**"
+      - "docs/v2/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  WORKER_BUILD_VERSION: 0.9.0
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+          rustup default stable
+          rustc --version
+
+      - name: Cache cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/worker-build
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}-wb${{ env.WORKER_BUILD_VERSION }}
+          restore-keys: cargo-${{ runner.os }}-
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Lint
+        run: |
+          cargo clippy -p chapar-core --all-targets -- -D warnings
+          cargo clippy -p chapar-server --target wasm32-unknown-unknown -- -D warnings
+
+      - name: Core unit tests
+        run: cargo test -p chapar-core
+
+      - name: Install worker-build
+        run: command -v worker-build || cargo install worker-build --version "$WORKER_BUILD_VERSION" --locked
+
+      - name: Build Worker
+        working-directory: crates/server
+        run: worker-build --release
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+
+      - name: End-to-end tests (Miniflare)
+        run: npm run test:v2
+
+      - name: Web client typecheck and build
+        run: |
+          npm run typecheck:web
+          npm run build:web
+
+      - name: Browser test (Chrome)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          SCREENSHOT_DIR: ${{ runner.temp }}/screens
+        run: npm run test:web
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+          if-no-files-found: ignore
+
+      - name: Worker size
+        run: |
+          ls -l crates/server/build crates/server/build/* || true
+          du -sh crates/server/build

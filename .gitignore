@@ -1,0 +1,18 @@
+# Dependencies and builds
+node_modules/
+/target/
+/crates/server/build/
+/crates/server/.wrangler/
+/crates/server/.dev.vars
+/web/dist/
+.wrangler/
+
+# Local tools and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+*.keystore
+*.jks
+chapar-v1-new-passwords.csv

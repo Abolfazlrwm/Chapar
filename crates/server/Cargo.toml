@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Abolfazlrwm
+[package]
+name = "chapar-server"
+description = "Chapar 2 Cloudflare Worker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+chapar-core = { path = "../core" }
+serde.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+worker = { version = "0.9.0", features = ["d1"] }
+# Required by the `#[durable_object]` and `#[event]` macros.
+wasm-bindgen = "0.2.130"
+web-sys = { version = "0.3.107", features = ["Crypto", "SubtleCrypto", "CryptoKey"] }
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }

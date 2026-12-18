@@ -1,0 +1,55 @@
+// Copyright (c) 2026 Abolfazlrwm
+plugins {
+    id 'com.android.application'
+}
+
+def keystoreFile = System.getenv("CHAPAR_KEYSTORE_FILE")
+
+android {
+    namespace 'app.chapar.android'
+    compileSdk 36
+
+    defaultConfig {
+        // Same id and signing key as 1.x, so 2.0 installs as an update.
+        applicationId "io.github.abolfazlrwm.chapar"
+        minSdk 24
+        targetSdk 36
+        versionCode 20000
+        versionName "2.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreFile) {
+                storeFile file(keystoreFile)
+                storePassword System.getenv("CHAPAR_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("CHAPAR_KEY_ALIAS")
+                keyPassword System.getenv("CHAPAR_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystoreFile ? signingConfigs.release : signingConfigs.debug
+        }
+        debug {
+            applicationIdSuffix ".debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        // The web client (npm run build:web) ships inside the APK.
+        main.assets.srcDirs += ["$rootDir/../../web/dist"]
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

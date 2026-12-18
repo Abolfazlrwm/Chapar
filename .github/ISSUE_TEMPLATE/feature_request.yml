@@ -1,0 +1,26 @@
+name: پیشنهاد قابلیت · Feature request
+description: ایده‌ای برای بهتر شدن چاپار · An idea to make Chapar better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: چه مشکلی را حل می‌کند؟ · What problem does it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: پیشنهاد · Proposal
+      description: اگر در پیام‌رسان دیگری دیده‌ای، بگو کجا · If another messenger does it, say which
+    validations:
+      required: true
+  - type: dropdown
+    id: cost
+    attributes:
+      label: روی هزینهٔ سرور اثر دارد؟ · Does it affect server cost?
+      description: چاپار باید روی پلن رایگان کلادفلر قابل اجرا بماند · Chapar should stay usable on Cloudflare's free plan
+      options:
+        - نمی‌دانم / Not sure
+        - نه / No
+        - بله / Yes
