@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Abolfazlrwm
-//! Service limits. Keep in sync with docs/v2/ARCHITECTURE.fa.md.
+//! Service limits. Keep in sync with docs/ARCHITECTURE.fa.md.
 
 pub const USERNAME_MIN: usize = 3;
 pub const USERNAME_MAX: usize = 32;

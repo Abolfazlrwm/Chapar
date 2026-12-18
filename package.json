@@ -5,19 +5,28 @@
   "description": "Chapar — fast, lightweight self-hosted messenger (Rust on Cloudflare Workers)",
   "author": "Abolfazlrwm",
   "license": "UNLICENSED",
+  "homepage": "https://github.com/Abolfazlrwm/Chapar",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Abolfazlrwm/Chapar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Abolfazlrwm/Chapar/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "build:v2": "cd crates/server && worker-build --release",
-    "test:v2:core": "cargo test -p chapar-core",
-    "test:v2": "node --test --test-concurrency=1 tests/v2/*.test.mjs",
-    "build:web": "node scripts/v2/build-web.mjs",
+    "build:server": "cd crates/server && worker-build --release",
+    "build:web": "node scripts/build-web.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:core": "cargo test -p chapar-core",
+    "test:web": "node --test --test-concurrency=1 tests/web.e2e.mjs",
     "typecheck:web": "tsc -p web/tsconfig.json",
-    "test:web": "node --test --test-concurrency=1 tests/v2/web.e2e.mjs",
-    "deploy:v2": "node scripts/v2/deploy.mjs",
-    "migrate:v1": "node scripts/v2/migrate-v1.mjs"
+    "deploy": "node scripts/deploy.mjs",
+    "migrate:v1": "node scripts/migrate-v1.mjs",
+    "vapid": "node scripts/generate-vapid.mjs"
   },
   "dependencies": {
     "preact": "11.3.0"

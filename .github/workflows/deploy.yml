@@ -8,7 +8,7 @@ on:
     inputs:
       database:
         description: D1 database name
-        default: chapar-v2
+        default: chapar
       admins:
         description: Administrator usernames (comma separated)
         default: ""
@@ -50,4 +50,4 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CHAPAR_ADMINS: ${{ inputs.admins }}
-        run: node scripts/v2/deploy.mjs --name "${{ inputs.database }}"
+        run: node scripts/deploy.mjs --name "${{ inputs.database }}"

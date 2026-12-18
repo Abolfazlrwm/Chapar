@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Abolfazlrwm
 //! `POST /v2/admin/import`: brings data from Chapar 1.x into this server.
 //!
-//! The migration script (scripts/v2/migrate-v1.mjs) reads the old database
+//! The migration script (scripts/migrate-v1.mjs) reads the old database
 //! and sends batches here. Ids are derived from the old ids, so running the
 //! import again skips what already exists.
 

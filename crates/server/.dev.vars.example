@@ -1,5 +1,5 @@
 # Copy to .dev.vars for `wrangler dev`.
 MEDIA_SIGNING_KEY=change-me-to-at-least-32-random-characters
-# Optional: enables Web Push (generate with `node scripts/v2/generate-vapid.mjs`).
+# Optional: enables Web Push (generate with `npm run vapid`).
 VAPID_PRIVATE_KEY=
 VAPID_SUBJECT=mailto:admin@example.com

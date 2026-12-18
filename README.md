@@ -1,98 +1,124 @@
+<div align="center">
+
+<img src="web/public/icon-192.png" width="96" height="96" alt="Chapar">
+
+# چاپار · Chapar
+
+**پیام‌رسان سریع، سبک و امن روی حساب رایگان Cloudflare**
+
+[![CI](https://github.com/Abolfazlrwm/Chapar/actions/workflows/ci.yml/badge.svg)](https://github.com/Abolfazlrwm/Chapar/actions/workflows/ci.yml)
+[![Apps](https://github.com/Abolfazlrwm/Chapar/actions/workflows/apps.yml/badge.svg)](https://github.com/Abolfazlrwm/Chapar/actions/workflows/apps.yml)
+[![Release](https://img.shields.io/github/v/release/Abolfazlrwm/Chapar?label=release)](https://github.com/Abolfazlrwm/Chapar/releases/latest)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-c0392b)](LICENSE)
+[![Rust](https://img.shields.io/badge/server-Rust%20%2B%20WebAssembly-dea584)](crates)
+
+[دانلود](https://github.com/Abolfazlrwm/Chapar/releases/latest) ·
+[معماری](docs/ARCHITECTURE.fa.md) ·
+[راهنمای توسعه](docs/DEVELOPMENT.fa.md) ·
+[API](docs/API.md) ·
+[English](#english)
+
+</div>
+
 <div dir="rtl">
 
-# چاپار
+## چرا چاپار؟
 
-**پیام‌رسان سریع، سبک و امن که روی حساب رایگان کلادفلرِ خودت اجرا می‌شود.**
-
-سرور با **Rust** (WebAssembly روی Cloudflare Workers)، رابط وب با TypeScript، برنامهٔ دسکتاپ با
-Tauri و برنامهٔ اندروید سبک — همه با یک کد مشترک و بدون هزینه.
+- **سریع:** سرور با Rust به WebAssembly کامپایل می‌شود و روی لبهٔ شبکهٔ Cloudflare اجرا می‌شود.
+- **سبک:** کل رابط وب حدود ۸۵ کیلوبایت، برنامهٔ ویندوز حدود ۱ مگابایت و برنامهٔ اندروید کمتر از ۱ مگابایت است.
+- **بدون هزینه:** روی سهم رایگان Workers، D1 و Durable Objects کار می‌کند؛ بدون سرور اجاره‌ای و بدون کارت بانکی.
+- **مناسب اینترنت ضعیف:** صف ارسال آفلاین، ادامهٔ بارگذاری از نقطهٔ قطع، همگام‌سازی افزایشی و اجرای آفلاین.
 
 ## امکانات
 
-- **گفتگو:** دونفره، گروه تا هزار عضو، کانال عمومی با `#شناسه`، «پیام‌های ذخیره‌شده»
-- **پیام:** پاسخ، ویرایش، حذف برای همه، رسید خواندن (✓✓)، «در حال نوشتن…»، پیوندهای قابل کلیک
-- **رسانه:** آلبوم تا ۱۰ عکس/ویدئو، فایل تا ۱۰۰ مگابایت، پیام صوتی، پیش‌نمایش فوری، نمایشگر تمام‌صفحه
-- **پخش تدریجی:** ویدئو و موسیقی پیش از دانلود کامل پخش و جابه‌جا می‌شوند
-- **پخش‌کنندهٔ موسیقی** با صف، تکرار، ترتیب تصادفی، سرعت و کنترل از صفحهٔ قفل
-- **گالری** رسانه، فایل، موسیقی، پیام صوتی و پیوندهای هر گفتگو (مثل تلگرام)
-- **تماس صوتی و تصویری** نقطه‌به‌نقطه و **اشتراک صفحه**
-- **استوری** ۲۴ ساعته با فهرست بینندگان
-- **ربات و API توسعه‌دهندگان** با توکن، WebSocket یا `GET /v2/updates`
-- **اعلان** (Web Push رمزنگاری‌شده)، بی‌صدا کردن هر گفتگو، پنهان کردن متن در اعلان
-- **چندحسابی** با جابه‌جایی سریع، مدیریت دستگاه‌ها، ۸ تم (روشن، تیره، کهربایی، اقیانوسی، جنگلی، گلبهی، بنفش، نیمه‌شب)
-- **پنل مدیریت:** آمار، مصرف فضا، جستجو و مسدودسازی کاربران
-- **پشتیبان‌گیری** از همهٔ گفتگوها (JSON) و **انتقال داده از نسخهٔ ۱**
+| | |
+| --- | --- |
+| 💬 **گفتگو** | دونفره، گروه تا هزار عضو، کانال عمومی با `#شناسه`، پیام‌های ذخیره‌شده |
+| ✍️ **پیام** | پاسخ، ویرایش، حذف برای همه، رسید خواندن، «در حال نوشتن…» |
+| 🖼 **رسانه** | آلبوم تا ۱۰ فایل، فایل تا ۱۰۰ مگابایت، پیام صوتی، پیش‌نمایش فوری، نمایشگر تمام‌صفحه |
+| ▶️ **پخش تدریجی** | ویدئو و موسیقی پیش از دانلود کامل پخش و جابه‌جا می‌شوند |
+| 🎵 **پخش‌کنندهٔ موسیقی** | صف پخش، تکرار، ترتیب تصادفی، سرعت، کنترل از صفحهٔ قفل |
+| 🗂 **گالری** | رسانه، فایل، موسیقی، صوت و پیوندهای هر گفتگو |
+| 📞 **تماس** | صوتی و تصویری نقطه‌به‌نقطه، اشتراک صفحه |
+| ⭕ **استوری** | ۲۴ ساعته با فهرست بینندگان |
+| 🤖 **ربات** | حساب ربات با توکن، WebSocket یا دریافت رویداد با HTTP |
+| 🔔 **اعلان** | Web Push رمزنگاری‌شده، بی‌صدا کردن، پنهان کردن متن |
+| 👥 **چندحسابی** | جابه‌جایی سریع بین حساب‌ها و مدیریت دستگاه‌ها |
+| 🎨 **ظاهر** | ۸ تم: روشن، تیره، کهربایی، اقیانوسی، جنگلی، گلبهی، بنفش، نیمه‌شب |
+| 🛡 **مدیریت** | آمار، مصرف فضا، جستجو و مسدودسازی کاربران |
+| 💾 **پشتیبان** | دریافت همهٔ گفتگوها به‌صورت JSON و انتقال داده از نسخهٔ ۱ |
 
-## مناسب اینترنت ضعیف
+## دانلود
 
-- پیامی که بدون اینترنت نوشته شود در صف می‌ماند و پس از اتصال **بدون تکرار** ارسال می‌شود.
-- پس از قطع و وصل فقط رویدادهای جاافتاده دریافت می‌شود؛ ویرایش‌ها و حذف‌ها هم همگام می‌شوند.
-- بارگذاری فایل تکه‌تکه است و از همان جایی که قطع شد ادامه پیدا می‌کند.
-- فهرست گفتگوها و پیام‌های اخیر روی دستگاه ذخیره می‌شود؛ برنامه آفلاین هم باز می‌شود.
-- کل رابط وب حدود ۸۵ کیلوبایت است.
+| سکو | فایل |
+| --- | --- |
+| ویندوز | `Chapar-<نسخه>-windows-x64-setup.exe` |
+| اندروید | `Chapar-<نسخه>-android.apk` (جایگزین خودکار نسخهٔ ۱) |
+| وب / PWA | همان نشانی سرور؛ قابل نصب روی گوشی و رایانه |
 
-## راه‌اندازی
+همه در [آخرین انتشار](https://github.com/Abolfazlrwm/Chapar/releases/latest) هستند. در اولین اجرای
+برنامه‌ها نشانی سرور را وارد کنید.
 
-> استفاده و راه‌اندازی چاپار فقط با **اجازهٔ کتبی صاحب اثر** مجاز است ([مجوز](LICENSE)). مراحل زیر برای
-> صاحب اثر و کسانی است که اجازه گرفته‌اند.
+## راه‌اندازی سرور
 
-۱. در کلادفلر یک API Token با دسترسی Workers و D1 بساز و در تنظیمات مخزن دو Secret بگذار:
-`CLOUDFLARE_API_TOKEN` و `CLOUDFLARE_ACCOUNT_ID`.
-۲. در زبانهٔ Actions، کار **deploy** را اجرا کن و نام کاربری مدیر را بنویس.
-۳. نشانی `…workers.dev` چاپ‌شده را باز کن و با همان نام کاربری مدیر ثبت‌نام کن.
+> استفاده و راه‌اندازی چاپار فقط با **اجازهٔ کتبی صاحب اثر** مجاز است ([مجوز](LICENSE)).
 
-ساخت و استقرار کاملاً روی GitHub انجام می‌شود و چیزی روی رایانه‌ات دانلود نمی‌شود. راه دستی:
-[راهنمای توسعه](docs/v2/DEVELOPMENT.fa.md).
+۱. در Cloudflare یک API Token با دسترسی Workers و D1 بسازید.
+۲. در تنظیمات مخزن، Secretهای `CLOUDFLARE_API_TOKEN` و `CLOUDFLARE_ACCOUNT_ID` را بگذارید.
+۳. در زبانهٔ Actions کار **deploy** را با نام کاربری مدیر اجرا کنید.
+۴. نشانی `…workers.dev` را باز کنید و با همان نام کاربری مدیر ثبت‌نام کنید.
 
-## برنامه‌ها
-
-- **وب/PWA:** همان نشانی سرور؛ قابل نصب روی گوشی و رایانه.
-- **ویندوز:** نصب‌کنندهٔ Tauri (حدود ۱۰ مگابایت).
-- **اندروید:** APK سبک؛ جایگزین خودکار نسخهٔ ۱.
-- هر دو در صفحهٔ Releases منتشر می‌شوند. در اولین اجرا نشانی سرورت را وارد کن.
+ساخت و استقرار روی GitHub انجام می‌شود و نیازی به نصب ابزار روی رایانه نیست. جزئیات و راه دستی در
+[راهنمای توسعه](docs/DEVELOPMENT.fa.md) آمده است.
 
 ## انتقال از نسخهٔ ۱
 
 ```
-node scripts/v2/migrate-v1.mjs --db <نام پایگاه نسخهٔ ۱> --to https://<سرور-نسخه-۲> --token <توکن مدیر>
+npm run migrate:v1 -- --db <نام پایگاه نسخهٔ ۱> --to https://<سرور> --token <توکن مدیر>
 ```
 
-حساب‌ها، گفتگوها و تاریخچهٔ پیام‌ها منتقل می‌شوند. به‌دلیل امنیت، برای هر کاربر رمز تازه ساخته
-و در یک فایل CSV ذخیره می‌شود تا مدیر آن را به صاحبش بدهد. اجرای دوباره بی‌خطر است.
+حساب‌ها، گفتگوها و تاریخچهٔ پیام‌ها منتقل می‌شوند. برای امنیت، برای هر کاربر رمز تازه ساخته و در یک
+فایل CSV ذخیره می‌شود. اجرای دوباره بی‌خطر است.
+
+## فناوری
+
+| بخش | فناوری |
+| --- | --- |
+| سرور | Rust، workers-rs، Cloudflare Workers، D1، Durable Objects (SQLite) |
+| رابط وب | TypeScript، Preact، Service Worker |
+| ویندوز | Tauri 2 (WebView2) |
+| اندروید | Java، WebView با منبع امن داخلی |
+| کیفیت | آزمون واحد Rust، آزمون سرتاسری روی WebAssembly، آزمون مرورگر Chrome، CI در GitHub Actions |
 
 ## مستندات
 
-- [معماری و API](docs/v2/ARCHITECTURE.fa.md)
-- [توسعه، آزمون و استقرار](docs/v2/DEVELOPMENT.fa.md)
-- [امنیت](SECURITY.md) · [مشارکت](CONTRIBUTING.md) · [تغییرات](CHANGELOG.md)
+[معماری](docs/ARCHITECTURE.fa.md) · [توسعه و استقرار](docs/DEVELOPMENT.fa.md) · [API](docs/API.md) ·
+[امنیت](SECURITY.md) · [مشارکت](CONTRIBUTING.md) · [تغییرات](CHANGELOG.md)
 
-مجوز: **همهٔ حقوق محفوظ** — © ۲۰۲۶ Abolfazlrwm. هرگونه استفاده، کپی، تغییر یا انتشار فقط با اجازهٔ کتبی. [متن مجوز](LICENSE)
+## مجوز
 
-## کیفیت
-
-آزمون واحد Rust، آزمون سرتاسری سرور روی خروجی واقعی WebAssembly (حساب، پیام، رسانه، اعلان، کانال،
-ربات، استوری، تماس، مدیریت، انتقال)، و آزمون مرورگر واقعی Chrome با دو کاربر؛ همه در هر تغییر روی
-GitHub Actions اجرا می‌شوند.
+**© ۲۰۲۶ Abolfazlrwm — همهٔ حقوق محفوظ است.** هرگونه استفاده، کپی، تغییر، انتشار یا راه‌اندازی فقط با اجازهٔ
+کتبی صاحب اثر مجاز است. [متن مجوز](LICENSE)
 
 </div>
 
 ---
 
-# Chapar
+## English
 
-A fast, lightweight messenger that runs on your own free Cloudflare account. The server is written
-in **Rust** (WebAssembly on Cloudflare Workers with D1 and Durable Objects), the web client in
-TypeScript/Preact, the desktop app with Tauri, plus a small Android app.
+**Chapar** is a fast, lightweight messenger that runs on a free Cloudflare account. The server is
+written in **Rust** and compiled to WebAssembly (Cloudflare Workers, D1 and Durable Objects); the
+web client uses TypeScript and Preact; the Windows app uses Tauri; the Android app embeds the web
+client in a secure WebView.
 
-Highlights: direct chats, groups and public channels; replies, edits, read receipts and typing
-indicators; resumable chunked uploads with range streaming; albums and a per-chat media gallery;
-music player with a queue; voice/video calls and screen sharing (WebRTC); stories; bots with a
-token API; encrypted Web Push; multiple accounts; eight themes; admin dashboard; JSON export; and an
-offline-first client designed for unreliable networks.
+**Features:** direct chats, groups and public channels · replies, edits, read receipts, typing ·
+resumable chunked uploads with range streaming · albums and a per-chat media gallery · music player
+with a queue · voice/video calls and screen sharing (WebRTC) · stories · bots with a token API ·
+encrypted Web Push · multiple accounts · eight themes · admin dashboard · JSON export · data import
+from 1.x · offline-first client built for unreliable networks.
 
-Deployment runs from GitHub Actions (**deploy**) with `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` secrets, for the owner and authorized licensees only. See [ARCHITECTURE](docs/v2/ARCHITECTURE.fa.md) and
-[DEVELOPMENT](docs/v2/DEVELOPMENT.fa.md).
+**Docs:** [Architecture](docs/ARCHITECTURE.fa.md) · [Development](docs/DEVELOPMENT.fa.md) ·
+[API reference](docs/API.md) · [Security](SECURITY.md)
 
-Copyright (c) 2026 Abolfazlrwm. **All rights reserved.** Any use, copying, modification or
-distribution requires the owner's written permission — see [LICENSE](LICENSE).
+**License:** Copyright (c) 2026 Abolfazlrwm. **All rights reserved.** Any use, copying, modification,
+hosting or distribution requires the owner's prior written permission — see [LICENSE](LICENSE).

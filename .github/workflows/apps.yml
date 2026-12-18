@@ -8,7 +8,7 @@ on:
     paths:
       - "apps/**"
       - "web/**"
-      - "scripts/v2/**"
+      - "scripts/**"
       - ".github/workflows/apps.yml"
   workflow_dispatch:
 

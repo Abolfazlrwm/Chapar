@@ -11,7 +11,7 @@ export const SIGNING_KEY = "test-signing-key-0123456789abcdef0123456789";
 export const ADMIN_USERNAME = "rootadmin";
 /** Fixed VAPID private key (base64url, 32 bytes) for tests. */
 export const VAPID_PRIVATE_KEY = Buffer.from(Array.from({ length: 32 }, (_, i) => i + 1)).toString("base64url");
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const serverDir = join(root, "crates", "server");
 const buildDir = join(serverDir, "build");
 export const BASE = "http://chapar.test";
@@ -37,7 +37,7 @@ async function applyMigrations() {
 export async function startServer(options = {}) {
   const entry = join(buildDir, "index.js");
   if (!existsSync(entry)) {
-    throw new Error("Missing crates/server/build/index.js — run `npm run build:v2` first");
+    throw new Error("Missing crates/server/build/index.js — run `npm run build:server` first");
   }
   mf = new Miniflare(convertV4MiniflareOptions({
     modulesRoot: buildDir,
@@ -46,7 +46,7 @@ export async function startServer(options = {}) {
       { type: "CompiledWasm", path: join(buildDir, "index_bg.wasm") },
     ],
     compatibilityDate: "2026-10-01",
-    d1Databases: { DB: "chapar-v2-test" },
+    d1Databases: { DB: "chapar-test" },
     bindings: {
       MEDIA_SIGNING_KEY: SIGNING_KEY,
       VAPID_PRIVATE_KEY,

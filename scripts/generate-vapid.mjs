@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Abolfazlrwm
 // Prints a fresh VAPID key pair for Chapar 2 Web Push.
-//   node scripts/v2/generate-vapid.mjs
+//   node scripts/generate-vapid.mjs
 // Store the private key with: npx wrangler secret put VAPID_PRIVATE_KEY
 import { generateKeyPairSync } from "node:crypto";
 

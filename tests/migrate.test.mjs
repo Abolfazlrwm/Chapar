@@ -4,7 +4,7 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { ADMIN_USERNAME, api, startServer, stopServer } from "./harness.mjs";
-import { jsonSource, migrate } from "../../scripts/v2/migrate-v1.mjs";
+import { jsonSource, migrate } from "../scripts/migrate-v1.mjs";
 
 let target;
 before(async () => {

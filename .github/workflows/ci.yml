@@ -8,10 +8,10 @@ on:
       - "crates/**"
       - "Cargo.toml"
       - "Cargo.lock"
-      - "tests/v2/**"
+      - "tests/**"
       - "web/**"
-      - "scripts/v2/**"
-      - "docs/v2/**"
+      - "scripts/**"
+      - "docs/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/ci.yml"
@@ -82,7 +82,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: End-to-end tests (Miniflare)
-        run: npm run test:v2
+        run: npm test
 
       - name: Web client typecheck and build
         run: |

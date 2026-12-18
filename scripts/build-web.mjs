@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Abolfazlrwm
-// Builds the Chapar 2 web client into web/dist.
+// Builds the Chapar web client into web/dist.
 import { build } from "esbuild";
-import { cpSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "web");
+const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(repo, "web");
+const { version } = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
 const dist = join(root, "dist");
 const watch = process.argv.includes("--dev");
 
@@ -21,6 +23,7 @@ const common = {
   legalComments: "none",
   charset: "utf8",
   logLevel: "info",
+  define: { __APP_VERSION__: JSON.stringify(version) },
 };
 await build({
   ...common,

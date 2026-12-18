@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Abolfazlrwm
 // One-command deployment of Chapar 2 to Cloudflare (free plan).
 //
-//   node scripts/v2/deploy.mjs [--name chapar] [--admin alice,bob] [--dry-run]
+//   node scripts/deploy.mjs [--name chapar] [--admin alice,bob] [--dry-run]
 //
 // Needs Node, Rust with the wasm32 target and worker-build, plus a logged-in
 // wrangler (or CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID in CI).
@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const serverDir = join(root, "crates", "server");
 const configPath = join(serverDir, "wrangler.toml");
 const argv = process.argv.slice(2);
@@ -22,7 +22,7 @@ const option = (name, fallback) => {
   return index >= 0 ? argv[index + 1] : fallback;
 };
 const dryRun = argv.includes("--dry-run");
-const database = option("name", "chapar-v2");
+const database = option("name", "chapar");
 const admins = option("admin", process.env.CHAPAR_ADMINS ?? "");
 const npx = process.platform === "win32" ? "npx.cmd" : "npx";
 

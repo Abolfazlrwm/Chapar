@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Abolfazlrwm
 // Browser test of the Chapar 2 web client against the real Worker build.
-//   npm run build:v2 && npm run build:web && npm run test:web
+//   npm run build:server && npm run build:web && npm run test:web
 // Uses Chrome through playwright-core (CHROME_PATH overrides the location).
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,7 +12,7 @@ import { deflateSync } from "node:zlib";
 import { chromium } from "playwright-core";
 import { startServer, stopServer } from "./harness.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "web", "dist");
 const shots = process.env.SCREENSHOT_DIR;
 const TYPES = {

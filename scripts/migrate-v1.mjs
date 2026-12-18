@@ -2,9 +2,9 @@
 // Moves accounts, conversations and message history from Chapar 1.x into a
 // Chapar 2 server through its admin import API.
 //
-//   node scripts/v2/migrate-v1.mjs --db <v1 D1 name> --to https://chapar.example.workers.dev \
+//   node scripts/migrate-v1.mjs --db <v1 D1 name> --to https://chapar.example.workers.dev \
 //        --token <admin token> [--local] [--out new-passwords.csv]
-//   node scripts/v2/migrate-v1.mjs --from-json export.json --to ... --token ...
+//   node scripts/migrate-v1.mjs --from-json export.json --to ... --token ...
 //
 // Passwords from 1.x are not reused: every migrated account receives a new
 // random password, written to the CSV file for the administrator to share.
