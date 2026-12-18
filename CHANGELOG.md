@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0 — Secret chats and Android background notifications
+
+- **Secret chats**: end-to-end encrypted direct conversations. Text, photos, videos, files and voice
+  notes are encrypted on the device (ECDH P-256, HKDF-SHA-256, AES-256-GCM via Web Crypto); the
+  server stores only ciphertext. Multi-device, a 60-digit safety code, no edits, nothing written to
+  disk in readable form. New `PUT /v2/keys`, `GET /v2/keys/{account_id}` and `kind: "secret"`.
+- **Android**: a native background service keeps a light live connection and shows message
+  notifications while the app is closed (grouped lines, mute and preview settings respected,
+  cancelled when read elsewhere, opens the right account and chat). Starts after reboot and updates;
+  can be turned off in Settings. No Google Play Services needed.
+- Developer API reference (`docs/API.md`), app version in Settings, repository automation.
+
 ## 2.0.0 — Chapar 2
 
 A complete rewrite. Every component is new: the Rust server, the TypeScript web client, the
