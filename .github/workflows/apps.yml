@@ -127,6 +127,9 @@ jobs:
   # Runs the background message service on a real Android 14 system image and checks
   # the notifications it shows (apps/android/app/src/androidTest).
   android-device-test:
+    # After the APK build, so Gradle dependencies come from its cache instead of being
+    # downloaded twice in parallel (Maven Central rate-limits that).
+    needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

@@ -16,6 +16,7 @@ import android.os.Build;
 import android.service.notification.StatusBarNotification;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import java.io.IOException;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -122,7 +123,14 @@ public class NotificationServiceTest {
         NativeStore.saveAccounts(context, "[]");
         context.stopService(new Intent(context, NotificationService.class));
         notifications.cancelAll();
-        server.shutdown();
+        for (WebSocket socket : sockets) {
+            socket.cancel();
+        }
+        try {
+            server.shutdown();
+        } catch (IOException ignored) {
+            // The service's pooled keep-alive connections can outlive the test briefly.
+        }
     }
 
     @Test
