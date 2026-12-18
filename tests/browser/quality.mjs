@@ -30,6 +30,29 @@ async function open(account, width) {
       'chapar-studio-v1:' + account.user.id,
       JSON.stringify({ localMode: true, prefs: { mode: 'dark', accent: 'amber' } }),
     );
+    // A synthetic camera (a green canvas with a moving square) instead of the browser's fake device, which
+    // can stop on its own when two windows share it; the test is about RTP quality, not the device.
+    const deviceGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async constraints => {
+      const stream = constraints.audio ? await deviceGetUserMedia({ audio: true }) : new MediaStream();
+      if (constraints.video) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 480;
+        const context = canvas.getContext('2d');
+        let step = 0;
+        const paint = () => {
+          context.fillStyle = '#0a8f3c';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.fillStyle = '#ffffff';
+          context.fillRect((step += 8) % canvas.width, 40, 48, 48);
+        };
+        paint();
+        setInterval(paint, 66);
+        stream.addTrack(canvas.captureStream(15).getVideoTracks()[0]);
+      }
+      return stream;
+    };
     const NativePeer = RTCPeerConnection;
     window.RTCPeerConnection = class extends NativePeer {
       constructor(options) {
