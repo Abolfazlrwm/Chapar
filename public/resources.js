@@ -327,6 +327,11 @@ export function open(ctx, origin) {
         'با بستن پنجره، چاپار در کنار ساعت ویندوز باز می‌ماند و انتقال در پس‌زمینه ادامه دارد. اگر از برنامه کاملاً خارج شوید، انتقال‌های نگه‌داشته‌شده بعد از بازکردن دوباره از همان‌جا ادامه پیدا می‌کنند.',
         'Closing the window keeps Chapar in the Windows tray and transfers continue in the background. After a full quit, kept transfers resume where they stopped when you reopen it.',
       );
+    if (window.Android?.transferV1 && location.protocol === 'https:')
+      return tr(
+        'با روشن‌کردن این گزینه، انتقال‌های تحویل‌شده به اندروید حتی بعد از بستن صفحه ادامه دارند. قطع اینترنت، محدودیت باتری یا توقف اجباری ممکن است انتقال را به تأخیر بیندازد. انتشار نهایی آلبوم به بازکردن دوبارهٔ برنامه نیاز دارد.',
+        'When enabled, transfers handed to Android can continue after closing the page. Network loss, battery limits or force-stop may delay them. Reopen the app to publish a staged album.',
+      );
     if (window.Android)
       return tr(
         'تا وقتی برنامه باز است یا در پس‌زمینه کار می‌کند، انتقال ادامه دارد و پیشرفتش در اعلان دیده می‌شود. اگر برنامه کاملاً بسته شود، انتقال‌های نگه‌داشته‌شده بعد از بازکردن از همان‌جا ادامه پیدا می‌کنند.',
@@ -394,8 +399,8 @@ export function open(ctx, origin) {
         if (
           !confirm(
             tr(
-              'فایل‌ها و بخش‌های نگه‌داشته‌شده از این دستگاه حذف شوند؟ انتقال‌های در جریان ادامه دارند ولی پس از بستن برنامه از ابتدا شروع می‌شوند.',
-              'Delete kept files and parts from this device? Running transfers continue but restart from the beginning after closing.',
+              'فایل‌ها و بخش‌های نگه‌داشته‌شده از این دستگاه حذف شوند؟ انتقال‌های تحویل‌شده به اندروید هم لغو می‌شوند.',
+              'Delete kept files and parts from this device? Transfers handed to Android will also be cancelled.',
             ),
           )
         )

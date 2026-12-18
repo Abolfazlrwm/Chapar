@@ -2354,6 +2354,10 @@
     const box=document.createElement('div');box.id='cp-keep-ask';box.className='cp-keep-ask';box.setAttribute('role','dialog');box.setAttribute('aria-live','polite');
     const copy=document.createElement('p');copy.textContent='اگر برنامه بسته شد، انتقال بعداً از همان‌جا ادامه پیدا کند؟ فایل تا پایان انتقال فقط روی همین دستگاه نگه داشته می‌شود.';
     const yes=document.createElement('button');yes.type='button';yes.className='btn-primary';yes.id='cp-keep-yes';yes.textContent='ادامه پس از بازگشایی';
+    if (window.Android?.transferV1 && location.protocol === 'https:') {
+      copy.textContent = 'اجازه می‌دهید اندروید فایل را موقتاً روی دستگاه نگه دارد و حتی بعد از بستن برنامه انتقال را ادامه دهد؟';
+      yes.textContent = 'ادامه در پس‌زمینه';
+    }
     const no=document.createElement('button');no.type='button';no.className='quiet-button';no.id='cp-keep-no';no.textContent='نه، لازم نیست';
     const row=document.createElement('div');row.className='button-row';row.append(yes,no);box.append(copy,row);
     yes.addEventListener('click',()=>{window.ChaparDevice?.update({keep:'on'});transfers?.persistAll();navigator.storage?.persist?.().catch(()=>{});box.remove();});
@@ -2419,7 +2423,7 @@
     },
     download:(msg,onUpdate,auto)=>transfers.download(msg,onUpdate,auto),
     // The app's WebView can't save blobs, so it downloads natively with the same session.
-    nativeSave:(msg,name,mime)=>{if(!window.Android?.downloadFile)return false;window.Android.downloadFile(location.origin+`/api/chats/${msg.chatId}/media/${msg.id}`,name,mime||'application/octet-stream',token);return true;}});
+    nativeSave:(msg,name,mime)=>{if(transfers?.exportFile(msg,name,mime))return true;if(!window.Android?.downloadFile)return false;window.Android.downloadFile(location.origin+`/api/chats/${msg.chatId}/media/${msg.id}`,name,mime||'application/octet-stream',token);return true;}});
   // 1.15 albums: several photos and videos, one caption, committed together exactly once.
   async function postAlbum(chatId,albumId,body){
     const session=token;

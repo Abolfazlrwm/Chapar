@@ -3,7 +3,7 @@
 // unfinished transfer is kept on this device (ChaparVault) and continues after the
 // app is closed and opened again. A web page cannot transfer while it is closed:
 // "continue after reopening" is all a browser can promise. The Android and Windows
-// apps keep transferring in the background while the app is running but hidden.
+// apps keep transferring while hidden. Android can also hand kept jobs to WorkManager.
 (() => {
   'use strict';
   const unit = 1048576;
@@ -99,7 +99,7 @@
         if (!window.Android?.setTransferState) return;
         const send = () => {
           nativeTimer = 0;
-          const live = [...jobs.values()].filter((j) => !j.automatic && !j.cancelled && ACTIVE.has(j.state));
+          const live = [...jobs.values()].filter((j) => !j.native && !j.automatic && !j.cancelled && ACTIVE.has(j.state));
           const size = live.reduce((sum, j) => sum + j.size, 0);
           const done = live.reduce((sum, j) => sum + j.done, 0);
           nativeCount = live.length;
@@ -108,7 +108,7 @@
             window.Android.setTransferState(live.length, size ? Math.round((100 * done) / size) : 0);
           } catch {}
         };
-        const count = [...jobs.values()].filter((j) => !j.automatic && !j.cancelled && ACTIVE.has(j.state)).length;
+        const count = [...jobs.values()].filter((j) => !j.native && !j.automatic && !j.cancelled && ACTIVE.has(j.state)).length;
         // A start or an end is reported at once; progress at most once a second.
         if (count !== nativeCount) {
           clearTimeout(nativeTimer);
@@ -179,6 +179,10 @@
             return;
           }
           job.persisted = true;
+          if (canHandOff(job)) {
+            job.controller?.abort();
+            job.wake?.();
+          }
         } catch {
           job.persisted = false;
         } finally {
@@ -205,6 +209,7 @@
         });
       }
       function forget(job) {
+        if (job.native || job.restored) command(job, 'remove');
         if (job.persisted || job.restored) vault?.remove(job.id).catch(() => {});
         job.persisted = false;
       }
@@ -237,6 +242,7 @@
           leave(job);
         } else if (action === 'retry') {
           if (job.state !== 'failed' || job.live) return;
+          job.retryNative = true;
           job.error = '';
           job.paused = false;
           start(job);
@@ -245,9 +251,11 @@
           job.paused = action === 'pause';
           if (job.paused) {
             job.state = 'paused';
+            if (job.native) command(job, 'pause');
             job.controller?.abort();
-          } else if (job.state === 'paused' && !job.live) {
-            start(job);
+          } else if (job.state === 'paused') {
+            if (!job.live) start(job);
+            else if (job.native) command(job, 'start');
           }
           save(job);
         }
@@ -356,10 +364,106 @@
           return work();
         });
       }
+      // Reattach by account, origin, chat and message. Never give the worker an arbitrary URL.
+      const block = 192 * 1024;
+      const canHandOff = (job) => window.Android?.transferV1 && persistent() && job.persisted &&
+        !job.automatic && !job.webOnly && !job.cancelled && !job.suspended;
+      function command(job, action, data = {}) {
+        try {
+          const request = {
+            action, user: job.scope, origin: location.origin, chat: job.chatId,
+            key: job.clientMsgId || job.messageId, up: !!job.source, ...data,
+          };
+          return JSON.parse(window.Android.transferV1(job.account, JSON.stringify(request)));
+        } catch {
+          return null;
+        }
+      }
+      async function handOff(job) {
+        guard(job);
+        let status = command(job, 'open', {
+          size: job.size, mime: job.mime, query: job.query?.toString() || '',
+          album: !!job.album, probe: !!job.restored || !!job.sentBefore,
+        });
+        if (!status) {
+          job.webOnly = true;
+          return null;
+        }
+        job.native = true;
+        nativeState();
+        if (status.state === 'copy') {
+          const source = job.source ? job.blob : new Blob(job.parts);
+          for (let offset = status.copied; offset < source.size; offset += block) {
+            const bytes = new Uint8Array(await source.slice(offset, offset + block).arrayBuffer());
+            guard(job);
+            if (job.paused) return null;
+            let binary = '';
+            for (let i = 0; i < bytes.length; i += 8192)
+              binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+            if (!command(job, 'write', { offset, bytes: btoa(binary) })) {
+              command(job, 'remove');
+              job.native = false;
+              job.webOnly = true;
+              return null;
+            }
+          }
+        }
+        if (['paused', 'copy'].includes(status.state) || (status.state === 'failed' && job.retryNative))
+          status = command(job, 'start');
+        job.retryNative = false;
+        while (true) {
+          guard(job);
+          if (!status) throw failed(); // handoff already happened; never race a second sender
+          if (status.state === 'failed') {
+            if (status.status === 401) expired();
+            throw failed();
+          }
+          if (status.state === 'complete') break;
+          if (job.paused) return null;
+          if (status.state === 'paused') throw failed();
+          job.state = navigator.onLine === false ? 'offline' : status.state === 'retry' ? 'retry' :
+            job.source ? 'sending' : 'receiving';
+          job.done = status.done;
+          report(job, true);
+          await sleep(job, document.hidden ? 3000 : 450);
+          guard(job);
+          status = command(job, 'status');
+        }
+        job.done = job.size;
+        if (job.source) {
+          const message = status.result;
+          if (!message || message.chatId !== job.chatId || message.clientMsgId !== job.clientMsgId ||
+              !(message.id || (job.album && message.staged))) throw invalid();
+          return message;
+        }
+        // Copy only the missing suffix. Commit a reopened download to the vault before releasing it.
+        let offset = job.parts.reduce((sum, blob) => sum + blob.size, 0);
+        while (offset < job.size) {
+          guard(job);
+          const piece = command(job, 'read', { offset });
+          if (!piece?.bytes) throw failed();
+          const bytes = Uint8Array.from(atob(piece.bytes), (c) => c.charCodeAt(0));
+          if (bytes.length > job.size - offset) throw invalid();
+          const blob = new Blob([bytes]);
+          job.parts.push(blob);
+          if (job.orphan) queuePiece(job, blob, bytes.length);
+          offset += bytes.length;
+          if (offset % (block * 4) === 0) await sleep(job, 1);
+        }
+        await job.writes;
+        guard(job);
+        if (job.orphan && job.persisted) command(job, 'remove');
+        return new Blob(job.parts, { type: job.mime });
+      }
       async function loop(job, step) {
         let errors = 0;
         while (true) {
           guard(job);
+          if (!job.paused && canHandOff(job)) {
+            const result = await handOff(job);
+            if (result) return result;
+            guard(job);
+          }
           if (job.paused || navigator.onLine === false) {
             job.state = job.paused ? 'paused' : 'offline';
             report(job, true);
@@ -376,7 +480,7 @@
             if (job.done > before) errors = 0;
           } catch (error) {
             guard(job);
-            if (job.paused || navigator.onLine === false) continue;
+            if (job.paused || navigator.onLine === false || canHandOff(job)) continue;
             if (job.done > before) errors = 0;
             if (error.permanent || ++errors > 4) throw error.permanent || error.server ? error : failed();
             job.state = 'retry';
@@ -391,7 +495,10 @@
         try {
           if (job.source) await admit(job);
           guard(job);
-          const result = await exclusive(job, () => loop(job, job.step));
+          const result = await exclusive(job, async () => {
+            if (window.Android?.transferV1) await job.saving;
+            return loop(job, job.step);
+          });
           return result;
         } finally {
           job.live = false;
@@ -473,7 +580,7 @@
               query.set('sha256', await digest(part));
             }
             verify = multipart;
-            item.sentBefore = true;
+            job.sentBefore = item.sentBefore = true;
             response = await request(
               job,
               multipart ? `${job.url}?${query}` : job.url,
@@ -545,7 +652,7 @@
         item.control = (action) => control(job, action);
         if (!item.restored) {
           consent(job);
-          persist(job);
+          job.saving = persist(job);
         }
         return start(job);
       }
@@ -588,7 +695,7 @@
         job.onUpdate = onUpdate;
         if (!automatic) {
           consent(job);
-          persist(job);
+          job.saving = persist(job);
         }
         return start(job);
       }
@@ -695,6 +802,8 @@
           if (row.server && row.server !== location.origin) continue;
           if (jobs.has(row.key)) continue;
           if (!permitted(row.chatId, row.messageId || undefined)) {
+            if (window.Android?.transferV1)
+              command({ ...row, account: auth(), source: row.direction === 'up' }, 'remove');
             vault.remove(row.id).catch(() => {});
             continue;
           }
@@ -807,6 +916,11 @@
       return {
         upload,
         download,
+        exportFile(msg, name, mime) {
+          if (!window.Android?.transferV1 || keep() !== 'on' || !permitted(msg.chatId, msg.id)) return false;
+          return !!command({ scope: scope(), account: auth(), chatId: msg.chatId, messageId: msg.id },
+            'open', { export: true, name, mime: mime || 'application/octet-stream', size: msg.media.size });
+        },
         restore,
         /** Kept jobs written so far, for the storage screen. */
         stored: () => (vault?.available() && scope() ? vault.usage(scope()) : Promise.resolve({ count: 0, bytes: 0 })),
@@ -817,7 +931,13 @@
         /** Removes this account's kept data (logout, account removal, or the person's choice). */
         async forget(account = scope()) {
           if (!vault?.available() || !account) return 0;
-          for (const job of jobs.values()) if (job.scope === account) job.persisted = false;
+          if (account === scope() && window.Android?.transferV1)
+            command({ scope: account, account: auth() }, 'purge');
+          for (const job of [...jobs.values()]) {
+            if (job.scope !== account) continue;
+            job.persisted = false;
+            if (job.native) control(job, 'cancel');
+          }
           return vault.purge(account);
         },
         // An explicit tap takes ownership of an existing in-view prefetch. It must
@@ -885,6 +1005,7 @@
         suspend() {
           for (const j of jobs.values()) {
             j.suspended = true;
+            j.wake?.();
             j.controller?.abort();
           }
         },

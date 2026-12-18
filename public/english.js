@@ -27,6 +27,8 @@
     "نشست پایان یافته است.": "The session has ended.",
     "این فایل قابل پخش نیست.": "This file cannot be played.",
     "اگر برنامه بسته شد، انتقال بعداً از همان‌جا ادامه پیدا کند؟ فایل تا پایان انتقال فقط روی همین دستگاه نگه داشته می‌شود.": "If the app closes, should this transfer continue later from where it stopped? The file stays only on this device until the transfer ends.",
+    "اجازه می‌دهید اندروید فایل را موقتاً روی دستگاه نگه دارد و حتی بعد از بستن برنامه انتقال را ادامه دهد؟": "Allow Android to keep a temporary file on this device and continue transferring after the app closes?",
+    "ادامه در پس‌زمینه": "Continue in background",
     "ادامه پس از بازگشایی": "Continue after reopening",
     "نه، لازم نیست": "No, thanks",
     "در صف ارسال": "Queued",
