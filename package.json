@@ -1,6 +1,6 @@
 {
   "name": "chapar-messenger",
-  "version": "1.16.0",
+  "version": "1.16.1",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
@@ -25,7 +25,7 @@
     "test:114": "node tests/browser/transfers.mjs && node tests/browser/resources.mjs && node tests/browser/message-list-performance.mjs && node tests/browser/search-filters.mjs && node tests/browser/quality.mjs",
     "test:browser": "node tests/browser/chapar.mjs && node tests/browser/desk.mjs && node tests/browser/chat-list-churn.mjs && node tests/browser/themes.mjs && node tests/browser/reconnect.mjs && node tests/browser/web-sync.mjs && node tests/browser/hub.mjs",
     "test:115": "node tests/browser/durable-transfers.mjs && node tests/browser/transfer-consent.mjs && node tests/browser/streaming.mjs && node tests/browser/albums.mjs && node tests/browser/editor.mjs && node tests/browser/accounts.mjs && node tests/browser/transfers.mjs",
-    "test:116": "node tests/browser/screen-share.mjs && node tests/browser/album-viewer.mjs"
+    "test:116": "node tests/browser/screen-share.mjs && node tests/browser/camera-recovery.mjs && node tests/browser/album-viewer.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261028.1",

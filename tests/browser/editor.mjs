@@ -94,9 +94,22 @@ try {
   await owner.mouse.up();
   await owner.locator('.cp-editor-tool[data-tool="text"]').click();
   await owner.locator('#cp-editor-add-text').click();
+  // 1.16.1: a pause while typing keeps the focus in the text box and loses no character. The waits are
+  // longer than the typing delay even when the browser slows timers in a page it treats as hidden.
+  await owner.locator('#cp-editor-text').click();
+  await owner.keyboard.press('Control+A');
+  await owner.keyboard.type('abc', { delay: 30 });
+  await owner.waitForTimeout(1500);
+  await owner.keyboard.type('def', { delay: 30 });
+  assert.equal(await owner.locator('#cp-editor-text').inputValue(), 'abcdef', 'a pause while typing loses nothing');
+  assert.equal(await owner.evaluate(() => document.activeElement?.id), 'cp-editor-text', 'the text box keeps the focus');
   await owner.locator('#cp-editor-text').fill('سلام Chapar');
   await owner.locator('#cp-editor-style-box').click();
+  // 1.16.1: the typing step is recorded before the style, and no late timer adds a duplicate step,
+  // so one undo undoes the style even after the typing delay has passed.
+  await owner.waitForTimeout(1500);
   await owner.locator('#cp-editor-undo').click();
+  assert.equal(await owner.locator('#cp-editor-text').inputValue(), 'سلام Chapar', 'undo keeps the typed text');
   assert.equal(await owner.locator('#cp-editor-style-plain').getAttribute('aria-pressed'), 'true', 'undo restored the plain style');
   await owner.locator('#cp-editor-redo').click();
   assert.equal(await owner.locator('#cp-editor-style-box').getAttribute('aria-pressed'), 'true', 'redo applied the box style');

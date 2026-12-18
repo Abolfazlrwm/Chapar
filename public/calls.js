@@ -166,6 +166,7 @@
         const { stream, hasVideo } = await capture(call.video);
         if (current !== call) { stream.getTracks().forEach(track => track.stop()); return null; }
         call.stream = stream; local.srcObject = stream; local.hidden = !hasVideo;
+        if (hasVideo) watchCamera(call, stream.getVideoTracks?.()[0]);
         // Keep the camera's native capture until both peers have started. The
         // sender encoder is capped separately without reopening shared devices.
         microphone.hidden = false; camera.hidden = !hasVideo; share.hidden = !(call.video && canShare());
@@ -239,6 +240,57 @@
         }
         for (const ice of call.remoteIce.splice(0)) await call.peer.addIceCandidate(ice);
       }
+      // A camera can stop on its own during a call: unplugged, taken by another app, or switched off by the system.
+      // stop() never fires "ended", so this runs only when the device or the browser ended the camera.
+      function watchCamera(call, track) {
+        if (!track?.addEventListener) return;
+        const stopped = () => {
+          if (current !== call || call.stream?.getVideoTracks()[0] !== track || call.cameraOff) return;
+          if (!call.sharing) local.hidden = true;
+          // A camera that keeps dropping waits for the person instead of reopening in a loop; a minute of
+          // working camera starts the count again.
+          if (Date.now() - (call.cameraBackAt || 0) > 60_000) call.cameraRecoveries = 0;
+          call.cameraRecoveries = (call.cameraRecoveries || 0) + 1;
+          if (call.cameraRecoveries > 3) { cameraLost(call); return; }
+          setTimeout(() => { if (current === call) void reopenCamera(call, true); }, 500);
+        };
+        track.addEventListener('ended', stopped);
+        // A camera can stop between opening and this point, and then fires nothing more.
+        if (track.readyState === 'ended') stopped();
+      }
+      function cameraLost(call) {
+        if (current !== call) return;
+        camera.textContent = 'روشن کردن دوربین'; camera.setAttribute('aria-pressed', 'true');
+        if (!call.sharing) local.hidden = true;
+        notify('دوربین قطع شد؛ برای تلاش دوباره «روشن کردن دوربین» را بزنید.');
+      }
+      // The camera opens again in the same video channel, so the call needs no new negotiation.
+      async function reopenCamera(call, retry = false) {
+        const old = call.stream?.getVideoTracks()[0] || null;
+        if (call.reopening || !call.stream || old?.readyState === 'live') return;
+        call.reopening = true;
+        let track = null;
+        try { track = (await navigator.mediaDevices.getUserMedia({ audio: false, video: true })).getVideoTracks()[0] || null; }
+        catch { track = null; }
+        finally { call.reopening = false; }
+        if (current !== call) { track?.stop(); return; }
+        if (!track) {
+          // A camera that is restarting often returns within seconds: one more try before asking the person.
+          if (retry) setTimeout(() => { if (current === call && !call.cameraOff) void reopenCamera(call); }, 2500);
+          else cameraLost(call);
+          return;
+        }
+        if (old) call.stream.removeTrack(old);
+        call.stream.addTrack(track); call.cameraOff = false; call.cameraBackAt = Date.now();
+        watchCamera(call, track);
+        // While a screen is shared, the camera waits in the stream and returns when sharing stops.
+        if (!call.sharing) {
+          try { await videoSender(call)?.replaceTrack(track); } catch { track.stop(); cameraLost(call); return; }
+          if (current !== call) return;
+          local.srcObject = call.stream; local.hidden = false;
+        }
+        camera.textContent = 'خاموش کردن دوربین'; camera.setAttribute('aria-pressed', 'false');
+      }
       function videoSender(call) {
         return call?.peer?.getTransceivers().find(item => item.receiver.track?.kind === 'video' && ['sendrecv', 'sendonly'].includes(item.direction))?.sender || null;
       }
@@ -265,13 +317,16 @@
         const call = current;
         if (!call?.sharing) return;
         const track = call.screen, camera = call.stream?.getVideoTracks()[0] || null;
+        const live = camera?.readyState === 'live' ? camera : null;
         call.screen = null; call.sharing = false;
-        try { await videoSender(call)?.replaceTrack(camera); } catch {}
+        try { await videoSender(call)?.replaceTrack(live); } catch {}
         track?.stop();
         if (current !== call) return;
-        local.srcObject = call.stream; local.hidden = !camera; stage.classList.remove('sharing');
+        local.srcObject = call.stream; local.hidden = !live; stage.classList.remove('sharing');
         share.textContent = 'اشتراک صفحه'; share.setAttribute('aria-pressed', 'false');
         try { emit('screen', { on: false }); } catch {}
+        // A camera that stopped during the share opens again now, unless the person had turned it off.
+        if (camera && !live && !call.cameraOff) void reopenCamera(call);
       }
       function base(id, chatId, video, incoming) {
         return { id, chatId, video, incoming, accepted: false, localIce: [], remoteIce: [], sentSdp: false, restarts: 0 };
@@ -336,8 +391,10 @@
         microphone.textContent = muted ? 'وصل میکروفون' : 'قطع میکروفون'; microphone.setAttribute('aria-pressed', String(muted));
       };
       camera.onclick = () => {
-        const tracks = current?.stream?.getVideoTracks() || []; if (!tracks.length) return;
-        const disabled = tracks[0].enabled; tracks.forEach(track => { track.enabled = !disabled; });
+        const call = current, tracks = call?.stream?.getVideoTracks() || []; if (!tracks.length) return;
+        // A camera that stopped on its own opens again; otherwise the button only pauses sending.
+        if (tracks[0].readyState === 'ended') { call.cameraRecoveries = 0; void reopenCamera(call); return; }
+        const disabled = tracks[0].enabled; tracks.forEach(track => { track.enabled = !disabled; }); call.cameraOff = disabled;
         camera.textContent = disabled ? 'روشن کردن دوربین' : 'خاموش کردن دوربین'; camera.setAttribute('aria-pressed', String(disabled));
       };
       share.onclick = () => { if (current?.sharing) void stopShare(); else void startShare(); };

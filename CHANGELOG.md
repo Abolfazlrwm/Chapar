@@ -2,6 +2,15 @@
 
 Chapar is an independent, noncommercial fork of [Abraneh by DarkPoesidon](https://github.com/DarkPoesidon/Abraneh), maintained by Abolfazlrwm. Each version links to its full Persian release notes, which include upgrade steps and known limits.
 
+## 1.16.1 · Camera recovery in video calls, photo editor fixes
+
+- A camera that stops on its own during a video call (unplugged, taken by another app, switched off by the system, a driver error) now opens again in the same video channel, without renegotiating the call; a camera that is restarting gets a second try 2.5 seconds later. If it can't, the person is told, their frozen preview is hidden, and the camera button opens it again. A camera the person turned off stays off; a camera that stops during a screen share returns when sharing stops; a camera that keeps dropping waits for the person after three automatic tries; hanging up releases every camera opened during the call. Before, the picture stayed frozen for the rest of the call and the camera button could not bring it back.
+- Photo editor: a half-second pause while typing text on a photo no longer takes the focus from the text box and loses what is typed next; one undo right after changing the text style now undoes it (a late typing timer used to add a duplicate step); the size estimate no longer keeps a stale size while measuring again.
+- New browser test `camera-recovery.mjs` between two Chrome peers, and explicit typing-pause and undo checks in `editor.mjs`. Both fail on 1.16.0.
+- The README no longer says distribution is unsigned: releases carry a signed `SHA256SUMS` and build provenance, and the APK is signed with the project's key.
+
+[Release notes](docs/releases/1.16.1.fa.md)
+
 ## 1.16.0 · First public release (MVP)
 
 - Screen sharing in video calls on the web and in the Windows app. The screen replaces the camera in the same video channel, so the call is not renegotiated; it works without a camera, returns to the camera when sharing stops, and the other side sees it whole and labelled.

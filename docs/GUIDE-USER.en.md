@@ -1,9 +1,10 @@
 # Chapar / user guide
 
-### 1.16 · Screen sharing and album browsing
+### 1.16 · Screen sharing, album browsing and camera recovery
 
 1. **Share your screen in a video call.** On the web or in the Windows app, tap Share screen and pick a screen or window. It replaces your camera without dropping the call; the other person sees it whole, labelled as your screen. Stop sharing, or the browser's own Stop sharing bar, brings the camera back. Close private messages and notifications first: everything on the screen is visible. The Windows app asks before every share and, with several monitors, which one. The Android app and voice calls do not offer it.
 2. **Browse an album.** Tap a photo in an album, then step with the side buttons, the arrow keys or a swipe; the counter shows where you are, like "2 of 5". Tap to zoom; while zoomed, a drag does not change the photo.
+3. **Camera recovery (1.16.1).** If your camera stops during a call, for example a USB camera is unplugged or another app takes it, Chapar opens it again without dropping the call. If it can't, you see "The camera stopped"; fix the cause (plug the camera in or close the other app) and tap Turn camera on. A camera you turned off yourself stays off until you turn it on.
 
 ### 1.15 · Durable transfers, streaming, albums, photo editing and accounts
 

@@ -225,6 +225,9 @@
     let quality = previous?.quality && QUALITY[previous.quality] ? previous.quality : 'balanced';
     const history = [clone(state)];
     let cursor = 0;
+    // A burst of typing becomes one undo step a moment later; any other edit or an undo records it first,
+    // so a late timer can't add a duplicate step that makes the next undo look like it did nothing.
+    let typing = null;
     let tool = 'crop';
     let ratio = 'free';
     let selected = '';
@@ -390,19 +393,28 @@
       if (view.full) return [px, py];
       return [state.crop.x + px * state.crop.w, state.crop.y + py * state.crop.h];
     }
-    function change(next, record = true) {
+    function record() {
+      history.splice(cursor + 1);
+      history.push(clone(state));
+      if (history.length > 60) history.shift();
+      cursor = history.length - 1;
+    }
+    function flushTyping() {
+      if (!typing) return;
+      clearTimeout(typing);
+      typing = null;
+      record();
+    }
+    function change(next, keep = true) {
+      flushTyping();
       state = next;
-      if (record) {
-        history.splice(cursor + 1);
-        history.push(clone(state));
-        if (history.length > 60) history.shift();
-        cursor = history.length - 1;
-      }
+      if (keep) record();
       if (selected && !state.texts.some((label) => label.id === selected)) selected = '';
       paintOptions();
       render();
     }
     function step(direction) {
+      flushTyping();
       const next = cursor + direction;
       if (next < 0 || next >= history.length) return;
       cursor = next;
@@ -493,7 +505,6 @@
           input.maxLength = 300;
           input.value = label.text;
           input.setAttribute('aria-label', t('متن روی عکس', 'Text on the photo'));
-          let typing = null;
           input.addEventListener('input', () => {
             // Typing updates the picture at once; one undo step covers a burst of typing.
             const next = clone(state);
@@ -501,7 +512,13 @@
             state = next;
             render();
             clearTimeout(typing);
-            typing = setTimeout(() => change(clone(state)), 500);
+            // Only the history and the undo buttons change: rebuilding the panel here would take the
+            // focus from this box and lose whatever is typed after a short pause.
+            typing = setTimeout(() => {
+              typing = null;
+              record();
+              render();
+            }, 500);
           });
           const styles = el('div', 'cp-editor-row');
           for (const [key, word] of [['plain', t('ساده', 'Plain')], ['box', t('کادر', 'Box')], ['outline', t('دورخط', 'Outline')]])
@@ -663,6 +680,8 @@
       estimateRun = 0;
     function scheduleEstimate() {
       clearTimeout(estimateTimer);
+      // While measuring, no stale size from the previous measurement remains.
+      delete estimate.dataset.bytes;
       estimate.textContent = t('در حال محاسبهٔ حجم…', 'Measuring size…');
       estimateTimer = setTimeout(async () => {
         const run = ++estimateRun;

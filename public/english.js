@@ -6,6 +6,7 @@
     "اشتراک صفحه": "Share screen",
     "توقف اشتراک صفحه": "Stop sharing",
     "اشتراک صفحه ممکن نشد.": "Could not share the screen.",
+    "دوربین قطع شد؛ برای تلاش دوباره «روشن کردن دوربین» را بزنید.": "The camera stopped. Press “Turn camera on” to try again.",
     "تصویر قبلی": "Previous photo",
     "تصویر بعدی": "Next photo",
     "دریافت تصویر ممکن نشد.": "Could not download the photo.",

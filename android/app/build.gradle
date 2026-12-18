@@ -10,7 +10,7 @@ android {
         applicationId "io.github.abolfazlrwm.chapar"
         minSdk 21
         targetSdk 36
-        versionCode 9
+        versionCode 10
         versionName(new groovy.json.JsonSlurper().parse(rootProject.file("../package.json")).version as String)
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
