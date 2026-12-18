@@ -9,7 +9,7 @@ use crate::media_api;
 use crate::platform::{self, now_ms};
 use crate::push;
 use crate::store::{self, n, opt_s, s};
-use crate::{admin, import, social};
+use crate::{admin, import, keys, social};
 use chapar_core::limits::{self, SESSION_TOUCH_INTERVAL_MS, SESSION_TTL_MS};
 use chapar_core::protocol::*;
 use chapar_core::{ids, text, throttle, token, validate, ApiError, ErrorCode, VERSION};
@@ -108,6 +108,8 @@ async fn authed(
         (Method::Post, ["v2", "conversations", id, "signal"]) => {
             social::signal(ctx, auth, conversation_id(id)?, req).await
         }
+        (Method::Put, ["v2", "keys"]) => keys::register(ctx, auth, req).await,
+        (Method::Get, ["v2", "keys", account_id]) => keys::list(ctx, account_id).await,
         (Method::Get, ["v2", "calls", "config"]) => social::call_config(ctx).await,
         (Method::Get, ["v2", "channels", "search"]) => social::search_channels(ctx, req).await,
         (Method::Post, ["v2", "channels", handle, "join"]) => {
@@ -455,7 +457,12 @@ pub(crate) fn conversation_id(raw: &str) -> AppResult<&str> {
 async fn create_conversation(ctx: &Ctx, auth: &Auth, req: &mut Request) -> AppResult<Response> {
     let body: CreateConversationRequest = read_json(req).await?;
     match body {
-        CreateConversationRequest::Direct { peer_id } => create_direct(ctx, auth, &peer_id).await,
+        CreateConversationRequest::Direct { peer_id } => {
+            create_direct(ctx, auth, &peer_id, false).await
+        }
+        CreateConversationRequest::Secret { peer_id } => {
+            create_direct(ctx, auth, &peer_id, true).await
+        }
         CreateConversationRequest::Channel {
             title,
             handle,
@@ -467,20 +474,38 @@ async fn create_conversation(ctx: &Ctx, auth: &Auth, req: &mut Request) -> AppRe
     }
 }
 
-async fn create_direct(ctx: &Ctx, auth: &Auth, peer_id: &str) -> AppResult<Response> {
+/// Opens (or returns) the direct conversation with `peer_id`. A secret chat is a
+/// separate, end-to-end encrypted direct conversation between the same two people.
+async fn create_direct(ctx: &Ctx, auth: &Auth, peer_id: &str, secret: bool) -> AppResult<Response> {
     let me = &auth.account.id;
-    if !ids::is_id(peer_id) || store::account(&ctx.db, peer_id).await?.is_none() {
+    let peer = if ids::is_id(peer_id) {
+        store::account(&ctx.db, peer_id).await?
+    } else {
+        None
+    };
+    let Some(peer) = peer else {
         return Err(ApiError::not_found("Account").into());
+    };
+    if secret && (peer.id == *me || peer.bot || auth.account.bot) {
+        return Err(ApiError::bad_request(
+            "Secret chats are only available between two different people",
+        )
+        .into());
     }
-    let key = ids::direct_key(me, peer_id);
+    let pair = ids::direct_key(me, peer_id);
+    let key = if secret {
+        format!("secret:{pair}")
+    } else {
+        pair
+    };
     let now = now_ms();
     let new_id = platform::new_id()?;
 
     let mut statements = vec![store::stmt(
         &ctx.db,
-        "INSERT INTO conversations (id, kind, direct_key, created_by, created_at, updated_at)
-         VALUES (?, 'direct', ?, ?, ?, ?) ON CONFLICT(direct_key) DO NOTHING",
-        &[s(&new_id), s(&key), s(me), n(now), n(now)],
+        "INSERT INTO conversations (id, kind, direct_key, secret, created_by, created_at, updated_at)
+         VALUES (?, 'direct', ?, ?, ?, ?, ?) ON CONFLICT(direct_key) DO NOTHING",
+        &[s(&new_id), s(&key), n(i64::from(secret)), s(me), n(now), n(now)],
     )?];
     let mut participants = vec![me.clone()];
     if peer_id != me {
@@ -724,11 +749,6 @@ async fn send_message(ctx: &Ctx, auth: &Auth, id: &str, req: &mut Request) -> Ap
     let body: SendMessageRequest = read_json(req).await?;
     let client_id = validate::client_id(&body.client_id)?;
     let caption = validate::caption(body.text.as_deref())?;
-    if caption.is_none() && body.attachments.is_empty() {
-        return Err(
-            ApiError::bad_request("A message needs text or at least one attachment").into(),
-        );
-    }
     if body.reply_to.is_some_and(|seq| seq <= 0) {
         return Err(ApiError::bad_request("reply_to must be a positive sequence number").into());
     }
@@ -739,6 +759,25 @@ async fn send_message(ctx: &Ctx, auth: &Auth, id: &str, req: &mut Request) -> Ap
         .ok_or_else(|| ApiError::not_found("Conversation"))?;
     if membership.broadcast != 0 && membership.role == "member" {
         return Err(ApiError::forbidden("Only channel admins can post").into());
+    }
+    // Secret chats carry only ciphertext; the server never sees their text.
+    let encrypted = match (membership.secret != 0, body.encrypted.as_deref()) {
+        (true, Some(envelope)) if caption.is_none() => Some(validate::encrypted(envelope)?),
+        (true, _) => {
+            return Err(ApiError::bad_request(
+                "Messages in a secret chat must be end-to-end encrypted",
+            )
+            .into())
+        }
+        (false, Some(_)) => {
+            return Err(ApiError::bad_request("encrypted is only allowed in secret chats").into())
+        }
+        (false, None) => None,
+    };
+    if caption.is_none() && encrypted.is_none() && body.attachments.is_empty() {
+        return Err(
+            ApiError::bad_request("A message needs text or at least one attachment").into(),
+        );
     }
     let attachments = media_api::attach(ctx, auth, id, &body.attachments).await?;
     let result: SendResult = call(
@@ -751,6 +790,7 @@ async fn send_message(ctx: &Ctx, auth: &Auth, id: &str, req: &mut Request) -> Ap
             "text": caption,
             "reply_to": body.reply_to,
             "attachments": attachments,
+            "encrypted": encrypted,
         }),
     )
     .await?;
@@ -804,6 +844,12 @@ async fn edit_message(
     let seq = parse_seq(seq)?;
     let body: EditMessageRequest = read_json(req).await?;
     let message_text = validate::message_text(&body.text)?;
+    let secret = store::membership(&ctx.db, id, &auth.account.id)
+        .await?
+        .is_some_and(|membership| membership.secret != 0);
+    if secret {
+        return Err(ApiError::bad_request("Messages in a secret chat cannot be edited").into());
+    }
     let result: ChangeResult = call(
         ctx,
         id,

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Abolfazlrwm
 // Profile, appearance, notifications, devices and accounts.
 import { useEffect, useState } from "preact/hooks";
-import { listAccounts, removeAccount, setActive } from "../accounts";
+import { androidBridge, listAccounts, removeAccount, setActive } from "../accounts";
 import type { Client } from "../client";
 import { describe } from "../client";
 import { formatFull } from "../format";
@@ -133,7 +133,9 @@ export function Settings({ client, onClose, onAddAccount, onSwitched }: {
         </div>
 
         <h3>اعلان‌ها</h3>
-        {pushSupported() ? (
+        {androidBridge() ? (
+          <AndroidNotifications />
+        ) : pushSupported() ? (
           <label class="switch">
             <input type="checkbox" checked={push} onChange={() => void togglePush()} />
             اعلان پیام‌های جدید روی این دستگاه
@@ -290,5 +292,46 @@ function AdminPanel({ client }: { client: Client }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** Android: message delivery while the app is closed (native background service). */
+function AndroidNotifications() {
+  const bridge = androidBridge()!;
+  const [enabled, setEnabled] = useState(() => bridge.isBackgroundEnabled());
+  const [battery, setBattery] = useState(() => bridge.isIgnoringBatteryOptimizations());
+  const [allowed, setAllowed] = useState(() => bridge.notificationsAllowed());
+
+  useEffect(() => {
+    const refresh = () => {
+      setBattery(bridge.isIgnoringBatteryOptimizations());
+      setAllowed(bridge.notificationsAllowed());
+    };
+    addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+
+  return (
+    <>
+      <label class="switch">
+        <input type="checkbox" checked={enabled} data-testid="android-background"
+          onChange={(e) => {
+            bridge.setBackgroundEnabled(e.currentTarget.checked);
+            setEnabled(e.currentTarget.checked);
+          }} />
+        دریافت پیام و اعلان حتی وقتی برنامه بسته است
+      </label>
+      {enabled && !allowed && <p class="hint error">اجازهٔ نمایش اعلان به چاپار داده نشده است؛ از تنظیمات اندروید آن را فعال کنید.</p>}
+      {enabled && !battery && (
+        <p class="hint">
+          برای اینکه اندروید اتصال را در حالت صرفه‌جویی باتری قطع نکند:{" "}
+          <button class="link" onClick={() => bridge.requestBatteryExemption()}>اجازهٔ کار در پس‌زمینه</button>
+        </p>
+      )}
+    </>
   );
 }

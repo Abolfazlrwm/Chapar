@@ -272,3 +272,35 @@ progress { width: 100%; accent-color: var(--accent); }
 .about a {
   color: inherit;
 }
+
+/* Secret (end-to-end encrypted) chats */
+.secret {
+  color: var(--secret, #1f9d55);
+}
+.conversation.active .secret {
+  color: inherit;
+}
+.secret-intro {
+  margin: 12px auto;
+  max-width: 420px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--secret, #1f9d55) 12%, transparent);
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: center;
+}
+.meta .lock {
+  font-size: 10px;
+  opacity: 0.75;
+}
+.safety-code {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: center;
+  gap: 8px 16px;
+  margin: 12px 0;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 20px;
+  letter-spacing: 1px;
+}

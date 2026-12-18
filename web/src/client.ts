@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Abolfazlrwm
 // Signed-in session: conversation and message state, live updates, outbox.
 import { Api, ApiError, OfflineError, backoff } from "./api";
+import { E2ee, E2eeError, type SecretAttachment } from "./e2ee";
 import { Live, type LiveState } from "./live";
 import { Store } from "./store";
-import { uploadFile } from "./upload";
+import { uploadFile, uploadSecretFile } from "./upload";
 import type { Account, Conversation, LiveEvent, Member, Message } from "./types";
 
 export interface ChatData {
@@ -27,6 +28,8 @@ export interface Pending {
   text: string | null;
   reply_to: number | null;
   attachments: string[];
+  /** Secret chats: decryption keys and real metadata of the uploaded files. */
+  secret_attachments?: SecretAttachment[];
   files: PendingFile[];
   created_at: number;
   status: "uploading" | "sending" | "failed";
@@ -77,11 +80,17 @@ export class Client {
   private readTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private fetchingPeople = new Set<string>();
   private readonly accountId: string;
+  /** Live events are handled strictly in order (secret messages are decrypted first). */
+  private inbound: Promise<void> = Promise.resolve();
+  private revealed = new Map<string, Message>();
+  /** End-to-end encryption for secret chats. */
+  readonly e2ee: E2ee;
   /** Receives WebRTC signalling (see call.ts). */
   onSignal: ((event: Extract<LiveEvent, { type: "call.signal" }>) => void) | null = null;
 
   constructor(readonly api: Api, me: Account, private onRevoked: () => void) {
     this.accountId = me.id;
+    this.e2ee = new E2ee(api, me.id);
     const cached = this.load<{ conversations: Record<string, Conversation>; chats: Record<string, ChatData> }>("cache");
     const people: Record<string, Account> = { [me.id]: me };
     for (const conversation of Object.values(cached?.conversations ?? {})) {
@@ -100,7 +109,7 @@ export class Client {
       people,
     });
     this.live = new Live(api.base, api.token!, this.key("cursor"), {
-      event: (event) => this.apply(event),
+      event: (event) => this.receive(event),
       resync: () => void this.resync(),
       ready: (resumed) => void this.onReady(resumed),
       state: (live) => this.store.set({ live }),
@@ -126,8 +135,9 @@ export class Client {
 
   private persist() {
     const state = this.store.get();
+    // Secret chats are never written to disk in readable form.
     const chats = Object.entries(state.chats)
-      .filter(([, chat]) => chat.messages.length)
+      .filter(([id, chat]) => chat.messages.length && !state.conversations[id]?.secret)
       .sort(([a], [b]) => (state.conversations[b]?.updated_at ?? 0) - (state.conversations[a]?.updated_at ?? 0))
       .slice(0, CACHED_CHATS)
       .map(([id, chat]) => [id, { ...chat, messages: chat.messages.slice(-CACHED_MESSAGES), hasMore: true }]);
@@ -146,6 +156,7 @@ export class Client {
 
   async start() {
     this.live.start();
+    if (globalThis.crypto?.subtle) this.e2ee.register().catch(() => undefined);
     await this.refreshConversations().catch(() => undefined);
     this.scheduleFlush(0);
   }
@@ -222,7 +233,8 @@ export class Client {
     if (!id) return;
     const chat = this.store.get().chats[id];
     if (!chat?.loaded) {
-      const [page, detail] = await Promise.all([this.api.messages(id, { limit: PAGE }), this.api.conversation(id)]);
+      const [raw, detail] = await Promise.all([this.api.messages(id, { limit: PAGE }), this.api.conversation(id)]);
+      const page = { ...raw, messages: await this.reveal(raw.messages) };
       const reads = Object.fromEntries(detail.members.map((member) => [member.account.id, member.last_read_seq]));
       const people = { ...this.store.get().people };
       for (const member of detail.members) people[member.account.id] = member.account;
@@ -243,14 +255,16 @@ export class Client {
   async loadOlder(id: string) {
     const chat = this.store.get().chats[id];
     if (!chat?.hasMore || !chat.messages.length) return;
-    const page = await this.api.messages(id, { before: chat.messages[0].seq, limit: PAGE });
+    const raw = await this.api.messages(id, { before: chat.messages[0].seq, limit: PAGE });
+    const page = { ...raw, messages: await this.reveal(raw.messages) };
     this.updateChat(id, (current) => ({ messages: mergeMessages(current.messages, page.messages), hasMore: page.has_more }));
   }
 
   private async catchUp(id: string) {
     for (let guard = 0; guard < 20; guard += 1) {
       const chat = this.store.get().chats[id];
-      const page = await this.api.messages(id, { changed_since: chat.lastVersion, limit: 200 });
+      const raw = await this.api.messages(id, { changed_since: chat.lastVersion, limit: 200 });
+      const page = { ...raw, messages: await this.reveal(raw.messages) };
       this.updateChat(id, (current) => ({
         messages: mergeMessages(current.messages, page.messages),
         lastVersion: Math.max(current.lastVersion, ...page.messages.map((m) => m.version)),
@@ -284,6 +298,57 @@ export class Client {
     if (now - this.lastTyping < 4000) return;
     this.lastTyping = now;
     this.api.typing(id).catch(() => undefined);
+  }
+
+  // ---------- secret chats ----------
+
+  /** Opens (or returns) the end-to-end encrypted chat with `peerId`. */
+  async startSecret(peerId: string): Promise<Conversation> {
+    await this.e2ee.register();
+    if (!(await this.e2ee.canReceive(peerId))) {
+      throw new E2eeError("no-peer-device", "The other person has no device that supports secret chats yet");
+    }
+    const conversation = await this.api.createSecret(peerId);
+    await this.refreshConversations();
+    return conversation;
+  }
+
+  private reveal(messages: Message[]): Promise<Message[]> {
+    return Promise.all(messages.map((message) => this.revealOne(message)));
+  }
+
+  /** Decrypts a secret message; the result replaces text and attachments. */
+  private async revealOne(message: Message): Promise<Message> {
+    if (!message.encrypted || message.e2ee) return message;
+    const key = `${message.conversation_id}:${message.seq}:${message.version}`;
+    const known = this.revealed.get(key);
+    if (known) return known;
+    let result: Message;
+    try {
+      const payload = await this.e2ee.decrypt(message.conversation_id, message.sender_id, message.client_id, message.encrypted);
+      // Only files the server actually attached to this message are shown.
+      const attached = new Set(message.attachments.map((item) => item.id));
+      const attachments = (payload.a ?? []).filter((item) => attached.has(item.id));
+      result = { ...message, text: payload.t ?? null, attachments, e2ee: "ok" };
+    } catch (error) {
+      const failed: Message = { ...message, text: null, attachments: [], e2ee: "failed" };
+      // Network trouble (fetching keys) is temporary: try again next time.
+      if (error instanceof OfflineError || error instanceof ApiError) return failed;
+      result = failed;
+    }
+    this.revealed.set(key, result);
+    return result;
+  }
+
+  private receive(event: LiveEvent) {
+    this.inbound = this.inbound
+      .then(async () => {
+        if ((event.type === "message.new" || event.type === "message.updated") && event.message.encrypted) {
+          event = { ...event, message: await this.revealOne(event.message) };
+        }
+        this.apply(event);
+      })
+      .catch(() => undefined);
   }
 
   // ---------- live events ----------
@@ -395,7 +460,7 @@ export class Client {
     if (conversation.muted_until && conversation.muted_until > Date.now()) return;
     const sender = this.person(message.sender_id)?.display_name ?? "";
     const title = conversation.kind === "group" ? `${sender} در ${this.title(conversation)}` : sender || "چاپار";
-    const body = message.text ?? (message.attachments.length ? "📎 پیوست" : "");
+    const body = message.text ?? (message.attachments.length ? "📎 پیوست" : conversation.secret ? "🔒 پیام محرمانه" : "");
     try {
       new Notification(title, { body, tag: conversation.id });
     } catch {
@@ -419,15 +484,25 @@ export class Client {
     this.store.set((state) => ({ pending: [...state.pending, pending] }));
     this.persist();
     if (files.length) {
+      const secret = Boolean(this.store.get().conversations[conversationId]?.secret);
       try {
         for (const [index, file] of files.entries()) {
-          const media = await uploadFile(this.api, file, {
+          const options = {
             voice,
-            onProgress: (progress) => this.patchPending(pending.client_id, (item) => ({
+            onProgress: (progress: number) => this.patchPending(pending.client_id, (item) => ({
               files: item.files.map((entry, i) => (i === index ? { ...entry, progress } : entry)),
             })),
-          });
-          this.patchPending(pending.client_id, (item) => ({ attachments: [...item.attachments, media.id] }));
+          };
+          if (secret) {
+            const attachment = await uploadSecretFile(this.api, file, options);
+            this.patchPending(pending.client_id, (item) => ({
+              attachments: [...item.attachments, attachment.id],
+              secret_attachments: [...(item.secret_attachments ?? []), attachment],
+            }));
+          } else {
+            const media = await uploadFile(this.api, file, options);
+            this.patchPending(pending.client_id, (item) => ({ attachments: [...item.attachments, media.id] }));
+          }
         }
         this.patchPending(pending.client_id, () => ({ status: "sending" }));
       } catch (error) {
@@ -469,12 +544,24 @@ export class Client {
         const next = this.store.get().pending.find((item) => item.status === "sending");
         if (!next) break;
         try {
-          const message = await this.api.send(next.conversation_id, {
+          const conversation = this.store.get().conversations[next.conversation_id];
+          let encrypted: string | undefined;
+          if (conversation?.secret) {
+            const peer = conversation.peer?.id;
+            if (!peer) throw new E2eeError("no-peer-device", "Unknown recipient");
+            encrypted = await this.e2ee.encrypt(next.conversation_id, peer, next.client_id, {
+              t: next.text,
+              a: next.secret_attachments ?? [],
+            });
+          }
+          const sent = await this.api.send(next.conversation_id, {
             client_id: next.client_id,
-            text: next.text,
+            text: encrypted ? null : next.text,
             reply_to: next.reply_to,
             attachments: next.attachments,
+            encrypted,
           });
+          const message = await this.revealOne(sent);
           this.flushAttempt = 0;
           this.apply({ type: "message.new", conversation_id: next.conversation_id, message });
           this.discard(next.client_id);
@@ -505,6 +592,11 @@ export class Client {
 
 export function describe(error: unknown): string {
   if (error instanceof OfflineError) return "اتصال اینترنت برقرار نیست";
+  if (error instanceof E2eeError) {
+    return error.reason === "no-peer-device"
+      ? "مخاطب هنوز دستگاهی با پشتیبانی از گفتگوی محرمانه ندارد؛ باید نسخهٔ جدید چاپار را باز کند"
+      : "رمزنگاری سرتاسری انجام نشد";
+  }
   if (error instanceof ApiError) return errorText(error.code, error.message);
   return error instanceof Error ? error.message : String(error);
 }

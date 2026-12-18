@@ -10,8 +10,11 @@ import { Avatar } from "./common";
 
 function preview(client: Client, conversation: Conversation): string {
   const last = conversation.last_message;
-  if (!last) return "گفتگوی جدید";
+  if (!last) return conversation.secret ? "🔒 گفتگوی محرمانه" : "گفتگوی جدید";
   if (last.preview === null) return "پیام حذف شد";
+  if (conversation.secret && !last.preview) {
+    return last.sender_id === client.store.get().me.id ? "شما: 🔒 پیام محرمانه" : "🔒 پیام محرمانه";
+  }
   const kind = last.attachment_kind
     ? `${KIND_LABEL[last.attachment_kind]}${last.attachment_count > 1 ? ` (${formatNumber(last.attachment_count)})` : ""}`
     : "";
@@ -109,7 +112,9 @@ export function Sidebar({ client, onMenu, onNewGroup }: { client: Client; onMenu
                 <Avatar id={conversation.peer?.id ?? conversation.id} name={title} />
                 <span class="body">
                   <span class="row">
-                    <span class="title">{conversation.kind === "group" ? "👥 " : conversation.kind === "channel" ? "📢 " : conversation.peer?.bot ? "🤖 " : ""}{title}</span>
+                    <span class={`title ${conversation.secret ? "secret" : ""}`}>
+                      {conversation.secret ? "🔒 " : conversation.kind === "group" ? "👥 " : conversation.kind === "channel" ? "📢 " : conversation.peer?.bot ? "🤖 " : ""}{title}
+                    </span>
                     <span class="time">{conversation.last_message ? formatListTime(conversation.last_message.at) : ""}</span>
                   </span>
                   <span class="row">

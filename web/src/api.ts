@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Abolfazlrwm
 // HTTP client for /v2 with retries for safe or idempotent requests.
 import type {
-  Account, AuthResponse, ChannelResult, Conversation, GalleryItem, LinkItem, MediaLink, MediaView, Member,
+  Account, AuthResponse, ChannelResult, Conversation, DeviceKey, GalleryItem, LinkItem, MediaLink, MediaView, Member,
   Message, MessagePage, Page, Session, Settings, SignalKind, Story, StoryGroup,
 } from "./types";
 
@@ -118,6 +118,9 @@ export class Api {
   createDirect(peer_id: string) {
     return this.request<Conversation>("POST", "/v2/conversations", { body: { kind: "direct", peer_id }, retries: 3 });
   }
+  createSecret(peer_id: string) {
+    return this.request<Conversation>("POST", "/v2/conversations", { body: { kind: "secret", peer_id }, retries: 3 });
+  }
   createGroup(title: string, member_ids: string[]) {
     return this.request<Conversation>("POST", "/v2/conversations", { body: { kind: "group", title, member_ids } });
   }
@@ -142,7 +145,13 @@ export class Api {
     return this.request<MessagePage>("GET", `/v2/conversations/${id}/messages${query ? `?${query}` : ""}`);
   }
   /** Idempotent thanks to client_id, so it is safe to retry. */
-  send(id: string, body: { client_id: string; text?: string | null; reply_to?: number | null; attachments?: string[] }) {
+  send(id: string, body: {
+    client_id: string;
+    text?: string | null;
+    reply_to?: number | null;
+    attachments?: string[];
+    encrypted?: string;
+  }) {
     return this.request<Message>("POST", `/v2/conversations/${id}/messages`, { body, retries: 4 });
   }
   edit(id: string, seq: number, text: string) {
@@ -181,6 +190,14 @@ export class Api {
   }
   mediaLink(id: string) {
     return this.request<MediaLink>("GET", `/v2/media/${id}/link`);
+  }
+
+  // end-to-end encryption
+  registerKey(public_key: string) {
+    return this.request<DeviceKey>("PUT", "/v2/keys", { body: { public_key }, retries: 2 });
+  }
+  deviceKeys(accountId: string) {
+    return this.request<DeviceKey[]>("GET", `/v2/keys/${accountId}`);
   }
 
   // channels

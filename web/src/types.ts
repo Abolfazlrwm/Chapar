@@ -52,6 +52,8 @@ export interface LastMessage {
 export interface Conversation {
   id: Id;
   kind: "direct" | "group" | "channel";
+  /** End-to-end encrypted direct conversation. */
+  secret?: boolean;
   title: string | null;
   handle: string | null;
   description: string | null;
@@ -81,6 +83,10 @@ export interface Message {
   sender_id: Id;
   client_id: string;
   text: string | null;
+  /** Encrypted envelope of a secret-chat message (as stored by the server). */
+  encrypted?: string;
+  /** Client-side decryption result for secret messages. */
+  e2ee?: "ok" | "failed";
   attachments: Attachment[];
   reply_to: number | null;
   created_at: number;
@@ -181,4 +187,11 @@ export interface PushPayload {
   attachment_kind: MediaKind | null;
   attachment_count: number;
   at: number;
+}
+
+export interface DeviceKey {
+  public_key: string;
+  active: boolean;
+  created_at: number;
+  updated_at: number;
 }

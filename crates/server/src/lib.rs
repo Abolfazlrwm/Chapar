@@ -5,6 +5,7 @@
 //! * `conversation` – Durable Object owning one conversation's messages
 //! * `inbox`        – Durable Object holding one account's live connections
 //! * `media_store`  – Durable Object storing one uploaded file in chunks
+//! * `keys`         – device public keys for end-to-end encrypted secret chats
 
 mod admin;
 mod conversation;
@@ -13,6 +14,7 @@ mod http;
 mod import;
 mod inbox;
 mod internal;
+mod keys;
 mod media_api;
 mod media_store;
 mod platform;

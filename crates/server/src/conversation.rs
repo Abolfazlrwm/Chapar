@@ -62,6 +62,7 @@ CREATE TABLE message_links (
   PRIMARY KEY (seq, position)
 );
 ",
+    "ALTER TABLE messages ADD COLUMN encrypted TEXT;",
 ];
 
 fn migrate(sql: &SqlStorage) -> worker::Result<()> {
@@ -87,7 +88,7 @@ fn migrate(sql: &SqlStorage) -> worker::Result<()> {
 
 const MESSAGE_COLUMNS: &str =
     "seq, id, sender_id, client_id, text, reply_to, created_at, edited_at, \
-     deleted_at, version, attachments";
+     deleted_at, version, attachments, encrypted";
 /// Extra rows fetched so a gallery page never splits an album.
 const GALLERY_SLACK: i64 = ATTACHMENTS_MAX as i64;
 const MAX_DELIVERY_ATTEMPTS: i64 = 10;
@@ -106,6 +107,8 @@ struct MessageRow {
     deleted_at: Option<i64>,
     version: i64,
     attachments: Option<String>,
+    #[serde(default)]
+    encrypted: Option<String>,
 }
 
 fn parse_attachments(raw: Option<&str>) -> Vec<AttachmentView> {
@@ -123,6 +126,7 @@ impl MessageRow {
             sender_id: self.sender_id,
             client_id: self.client_id,
             text: self.text,
+            encrypted: self.encrypted,
             attachments: parse_attachments(self.attachments.as_deref()),
             reply_to: self.reply_to,
             created_at: self.created_at,
@@ -182,6 +186,8 @@ struct SendBody {
     reply_to: Option<i64>,
     #[serde(default)]
     attachments: Vec<AttachmentView>,
+    #[serde(default)]
+    encrypted: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -516,8 +522,8 @@ impl Conversation {
             Some(serde_json::to_string(&body.attachments)?)
         };
         self.run(
-            "INSERT INTO messages (seq, id, sender_id, client_id, text, reply_to, created_at, version, attachments)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO messages (seq, id, sender_id, client_id, text, reply_to, created_at, version, attachments, encrypted)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             vec![
                 seq.into(),
                 id.as_str().into(),
@@ -528,6 +534,7 @@ impl Conversation {
                 now.into(),
                 version.into(),
                 attachments_json.into(),
+                body.encrypted.as_deref().into(),
             ],
         )?;
         for (position, attachment) in body.attachments.iter().enumerate() {
@@ -648,7 +655,7 @@ impl Conversation {
             }
             None => {
                 self.run(
-                    "UPDATE messages SET text = NULL, attachments = NULL, deleted_at = ?, version = ?
+                    "UPDATE messages SET text = NULL, attachments = NULL, encrypted = NULL, deleted_at = ?, version = ?
                      WHERE seq = ?",
                     vec![now.into(), version.into(), body.seq.into()],
                 )?;

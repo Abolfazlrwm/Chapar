@@ -314,4 +314,68 @@ describe("Chapar 2 web client", () => {
     await alice.context.close();
     await bob.context.close();
   });
+  test("secret chat: text and photos are end-to-end encrypted and safety codes match", async () => {
+    const alice = await user("salice");
+    const bob = await user("sbob");
+    await signUp(alice, "آلیس");
+    await signUp(bob, "باب");
+
+    await alice.page.getByTestId("search").fill(bob.username);
+    await alice.page.getByTestId(`result-${bob.username}`).click();
+    await alice.page.getByTestId("chat").waitFor();
+    // Bob's device key is published right after sign-up; retry in case it is still in flight.
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await alice.page.getByTestId("start-secret").click();
+      try {
+        await alice.page.getByTestId("secret-intro").waitFor({ timeout: 6000 });
+        break;
+      } catch (error) {
+        if (attempt === 4) throw error;
+      }
+    }
+    await send(alice.page, "رمز گاوصندوق ۱۲۳۴ است");
+    await alice.page.getByTestId("message").filter({ hasText: "گاوصندوق" }).waitFor();
+    await alice.page.getByTestId("file-input").setInputFiles([
+      { name: "secret.png", mimeType: "image/png", buffer: png(40, 30, [20, 160, 80]) },
+    ]);
+    await alice.page.getByTestId("chosen-files").waitFor();
+    await send(alice.page, "عکس محرمانه");
+
+    const item = bob.page.locator('[data-testid^="conversation-"]').filter({ hasText: "🔒" }).first();
+    await item.waitFor({ timeout: 30_000 });
+    await item.click();
+    await bob.page.getByTestId("message").filter({ hasText: "گاوصندوق" }).waitFor({ timeout: 30_000 });
+    await bob.page.getByTestId("message").filter({ hasText: "عکس محرمانه" }).waitFor({ timeout: 30_000 });
+    await bob.page.waitForFunction(() => {
+      const images = [...document.querySelectorAll('[data-testid="album"] img.full')];
+      return images.length >= 1 && images.every((img) => img.complete && img.naturalWidth === 40);
+    });
+
+    // The server only ever saw ciphertext.
+    const stored = await bob.page.evaluate(async (apiBase) => {
+      const id = location.hash.split("/").pop();
+      const account = JSON.parse(localStorage.getItem("chapar2:accounts"))[0];
+      const response = await fetch(`${apiBase}/v2/conversations/${id}/messages`, {
+        headers: { authorization: `Bearer ${account.token}` },
+      });
+      return response.json();
+    }, api);
+    assert.equal(stored.messages.length, 2);
+    for (const message of stored.messages) {
+      assert.equal(message.text, null);
+      assert.ok(message.encrypted.length > 50);
+    }
+    const serverView = JSON.stringify(stored);
+    assert.ok(!serverView.includes("گاوصندوق") && !serverView.includes("secret.png") && !serverView.includes("image/png"));
+
+    await alice.page.getByTestId("safety-code").click();
+    await bob.page.getByTestId("safety-code").click();
+    const aliceCode = await alice.page.getByTestId("safety-digits").innerText();
+    const bobCode = await bob.page.getByTestId("safety-digits").innerText();
+    assert.match(aliceCode.replace(/\s/g, ""), /^\d{60}$/);
+    assert.equal(aliceCode, bobCode);
+    await snap(bob.page, "chapar2-secret-chat");
+    await alice.context.close();
+    await bob.context.close();
+  });
 });

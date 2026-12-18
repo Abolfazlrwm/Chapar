@@ -47,7 +47,7 @@ export function MessageItem({ client, message, own, showSender, read, replied, o
       {message.text && (
         <button class="icon" title="کپی" aria-label="کپی" onClick={() => void navigator.clipboard?.writeText(message.text ?? "")}>⧉</button>
       )}
-      {own && message.text !== null && (
+      {own && message.text !== null && !message.encrypted && (
         <button class="icon" title="ویرایش" aria-label="ویرایش" onClick={() => onEdit(message)} data-testid="edit">✎</button>
       )}
       {own && (
@@ -68,7 +68,11 @@ export function MessageItem({ client, message, own, showSender, read, replied, o
         )}
         {message.attachments.length > 0 && <Attachments api={client.api} items={message.attachments} onOpen={onOpenMedia} />}
         {message.text && <Text text={message.text} />}
+        {message.e2ee === "failed" && (
+          <p class="text muted" data-testid="undecryptable">🔒 این پیام برای این دستگاه رمزگذاری نشده یا قابل خواندن نیست.</p>
+        )}
         <span class="meta" title={formatFull(message.created_at)}>
+          {message.encrypted && <span class="lock" title="رمزنگاری سرتاسری" aria-label="رمزنگاری سرتاسری">🔒</span>}
           {message.edited_at && <span class="edited">ویرایش‌شده</span>}
           <span>{formatTime(message.created_at)}</span>
           {own && <span class={`ticks ${read ? "read" : ""}`} data-testid={read ? "read" : "sent"}>{read ? "✓✓" : "✓"}</span>}

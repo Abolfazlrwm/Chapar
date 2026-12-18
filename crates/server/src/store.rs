@@ -217,6 +217,8 @@ struct ConversationRow {
     kind: String,
     title: Option<String>,
     broadcast: i64,
+    #[serde(default)]
+    secret: i64,
     public_handle: Option<String>,
     description: Option<String>,
     created_at: i64,
@@ -238,7 +240,7 @@ struct ConversationRow {
 }
 
 const CONVERSATION_SELECT: &str = "
-SELECT c.id, c.kind, c.title, c.broadcast, c.public_handle, c.description, c.created_at, c.updated_at, c.last_seq, c.last_sender_id,
+SELECT c.id, c.kind, c.title, c.broadcast, c.secret, c.public_handle, c.description, c.created_at, c.updated_at, c.last_seq, c.last_sender_id,
        c.last_preview, c.last_message_at, c.last_attachment_kind, c.last_attachment_count,
        m.role, m.last_read_seq, m.muted_until,
        p.id AS peer_id, p.username AS peer_username, p.display_name AS peer_display_name,
@@ -284,6 +286,7 @@ fn conversation_view(row: ConversationRow, me: &AccountView) -> ConversationView
     ConversationView {
         id: row.id,
         kind,
+        secret: row.secret != 0,
         title: row.title,
         handle: row.public_handle,
         description: row.description,
@@ -324,6 +327,8 @@ pub struct MembershipRow {
     pub kind: String,
     pub role: String,
     pub broadcast: i64,
+    #[serde(default)]
+    pub secret: i64,
 }
 
 pub async fn membership(
@@ -333,7 +338,7 @@ pub async fn membership(
 ) -> AppResult<Option<MembershipRow>> {
     first::<MembershipRow>(
         db,
-        "SELECT c.kind, m.role, c.broadcast FROM memberships m JOIN conversations c ON c.id = m.conversation_id
+        "SELECT c.kind, m.role, c.broadcast, c.secret FROM memberships m JOIN conversations c ON c.id = m.conversation_id
          WHERE m.conversation_id = ? AND m.account_id = ?",
         &[s(conversation_id), s(account_id)],
     )

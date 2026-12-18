@@ -17,7 +17,8 @@ independent of the application version.
 - [Endpoints](#endpoints)
   - [Health](#health) · [Accounts and sessions](#accounts-and-sessions) · [Conversations](#conversations) ·
     [Messages](#messages) · [Media](#media) · [Channels](#channels) · [Calls](#calls) ·
-    [Stories](#stories) · [Bots](#bots) · [Push notifications](#push-notifications) · [Administration](#administration)
+    [Secret chats](#secret-chats-end-to-end-encryption) · [Stories](#stories) · [Bots](#bots) ·
+    [Push notifications](#push-notifications) · [Administration](#administration)
 - [Real-time events](#real-time-events)
   - [WebSocket](#websocket) · [Long polling for bots](#long-polling-for-bots) · [Event types](#event-types)
 - [Bot quick start](#bot-quick-start)
@@ -112,6 +113,7 @@ Every error uses the same envelope:
 {
   "id": "…",
   "kind": "direct | group | channel",
+  "secret": false,              // true for end-to-end encrypted secret chats
   "title": "Team",              // null for direct conversations
   "handle": "news",             // public channel handle, otherwise null
   "description": null,
@@ -140,7 +142,8 @@ Every error uses the same envelope:
   "version": 1,
   "sender_id": "…",
   "client_id": "c-7f3a…",
-  "text": "Hello",              // null for attachment-only or deleted messages
+  "text": "Hello",              // null for attachment-only, deleted and secret messages
+  "encrypted": "{…}",           // secret chats only: opaque end-to-end encrypted envelope
   "attachments": [ /* Attachment */ ],
   "reply_to": null,             // seq of the replied message
   "created_at": 0,
@@ -214,6 +217,7 @@ Creating a conversation (the body is tagged by `kind`):
 { "kind": "direct",  "peer_id": "…" }
 { "kind": "group",   "title": "Team", "member_ids": ["…", "…"] }
 { "kind": "channel", "title": "News", "handle": "news", "description": "Daily news" }
+{ "kind": "secret",  "peer_id": "…" }
 ```
 
 Gallery: `kind` is one of `media` (photos and videos, default), `files`, `audio`, `voice`, `links`. The
@@ -226,7 +230,7 @@ older items.
 | Method and path | Body | Response |
 |---|---|---|
 | `GET /v2/conversations/{id}/messages` | query below | `{messages, has_more, last_seq, last_version}` |
-| `POST /v2/conversations/{id}/messages` | `{client_id, text?, reply_to?, attachments?: [media_id]}` | `201` new, `200` duplicate |
+| `POST /v2/conversations/{id}/messages` | `{client_id, text?, reply_to?, attachments?: [media_id], encrypted?}` | `201` new, `200` duplicate |
 | `PATCH /v2/conversations/{id}/messages/{seq}` | `{text}` | edited `Message` (own messages only) |
 | `DELETE /v2/conversations/{id}/messages/{seq}` | — | deleted `Message` (own messages, for everyone) |
 
@@ -295,6 +299,43 @@ Chapar carries WebRTC signalling; media flows peer to peer.
 `kind` is a short string such as `ring`, `offer`, `answer`, `ice` or `hangup`; `data` is any JSON value up
 to 16 KiB. Without `to` the signal goes to every other member. Recipients receive a `call.signal` event.
 
+### Secret chats (end-to-end encryption)
+
+A secret chat is a separate direct conversation (`kind: "direct"`, `secret: true`) whose content the
+server cannot read. Clients send `encrypted` instead of `text`; plain text is rejected with `400`,
+messages cannot be edited, and deleting works as usual.
+
+| Method and path | Body | Response |
+|---|---|---|
+| `PUT /v2/keys` | `{public_key}` | this device's key: `{public_key, active, created_at, updated_at}` |
+| `GET /v2/keys/{account_id}` | — | `[DeviceKey]`, newest first |
+| `POST /v2/conversations` | `{kind: "secret", peer_id}` | `201` new, `200` existing |
+
+`public_key` is an uncompressed P-256 point (65 bytes) in base64url. A key is `active` while the
+session that published it is valid; encrypt new messages only for active keys, but keep inactive ones
+to verify older messages. Secret chats are not available with yourself or with bots.
+
+Envelope used by the official clients (`encrypted` is at most 48 KiB of printable ASCII):
+
+```jsonc
+{
+  "v": 1,
+  "f": "<sender key fingerprint>",   // base64url of the first 16 bytes of SHA-256(public key)
+  "s": "<salt>",                     // 16 random bytes for HKDF
+  "i": "<iv>",                       // 12 random bytes
+  "c": "<ciphertext>",               // AES-256-GCM of the JSON payload {t: text, a: [attachments]}
+  "k": { "<recipient fingerprint>": "<iv ‖ wrapped content key>" }
+}
+```
+
+- Content: AES-256-GCM with a random key; associated data
+  `chapar-e2ee-v1|{conversation_id}|{sender_id}|{client_id}`.
+- Key wrapping per recipient device: ECDH(sender, recipient) → HKDF-SHA-256 (salt `s`, info
+  `chapar-e2ee-v1|wrap|{conversation_id}|{sender fp}|{recipient fp}`) → AES-256-GCM.
+- Attachments are uploaded as opaque files (`encrypted.bin`, `as_file: true`) encrypted per 512 KiB
+  server chunk (each plaintext chunk is 524,272 bytes plus a 16-byte tag; IV = 8 random bytes ‖
+  chunk index). Their real name, type, size, dimensions, thumbnail and key travel inside the payload.
+
 ### Stories
 
 | Method and path | Body | Response |
@@ -330,8 +371,9 @@ as any client and receives events through the [WebSocket](#websocket) or
 | `DELETE /v2/push/subscriptions/{id}` | — | `204` |
 
 Web Push payloads are encrypted (RFC 8291) and contain
-`{type: "message", conversation_id, message_id, seq, sender_id, preview, attachment_kind, attachment_count, at}`.
-`preview` is `null` when the user disabled `push_previews`. Muted conversations do not notify.
+`{type: "message", conversation_id, message_id, seq, sender_id, preview, attachment_kind, attachment_count, at}`,
+plus `secret: true` for secret-chat messages (which never have a preview). `preview` is `null` when the
+user disabled `push_previews`. Muted conversations do not notify.
 
 ### Administration
 

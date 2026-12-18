@@ -46,13 +46,15 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let data: { conversation_id?: string; preview?: string | null; attachment_kind?: string | null } = {};
+  let data: { conversation_id?: string; preview?: string | null; attachment_kind?: string | null; secret?: boolean } = {};
   try {
     data = event.data?.json() ?? {};
   } catch {
     // Ignore malformed payloads.
   }
-  const body = data.preview || (data.attachment_kind ? LABELS[data.attachment_kind] : "") || "پیام جدید";
+  const body = data.secret
+    ? "🔒 پیام محرمانهٔ جدید"
+    : data.preview || (data.attachment_kind ? LABELS[data.attachment_kind] : "") || "پیام جدید";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
       if (clients.some((client) => client.visibilityState === "visible" && client.focused)) return;
