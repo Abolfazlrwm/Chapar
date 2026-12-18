@@ -13,6 +13,9 @@
     *;
 }
 
+# WorkManager restores queued work by class name, including after an app update.
+-keep class io.github.abolfazlrwm.chapar.TransferWorker { public <init>(...); }
+
 # Keep native callbacks
 -keepattributes *Annotation*
 -keepattributes JavascriptInterface

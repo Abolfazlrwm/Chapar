@@ -18,6 +18,7 @@ import androidx.annotation.RequiresApi;
 import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.concurrent.ExecutorService;
@@ -50,14 +51,44 @@ final class FileDownload {
         Request request = new Request.Builder().url(url).header("Authorization", "Bearer " + token).build();
         SharedPreferences prefs = context.getSharedPreferences(ServerConfigActivity.PREFS_NAME, Context.MODE_PRIVATE);
         RangeDownload.Session session = () -> !token.isEmpty() && token.equals(prefs.getString(ServerConfigActivity.KEY_AUTH_TOKEN, ""));
+        return save(context, name, mime, out -> RangeDownload.copy(ProxySettings.client(context), request, out, session));
+    }
+
+    interface Writer {
+        void copy(OutputStream out) throws IOException;
+    }
+
+    static void failed(Context context) {
+        new Handler(Looper.getMainLooper()).post(() ->
+                Toast.makeText(context, context.getString(R.string.download_failed), Toast.LENGTH_LONG).show());
+    }
+
+    /** Publish a verified, complete private file. Never launch an activity from a background job. */
+    static void publish(Context context, File file, String name, String mime, RangeDownload.Session session) throws IOException {
+        String safeName = name.replaceAll("[/\\\\\\p{Cntrl}]", "_");
+        Uri saved = save(context, safeName, mime, out -> {
+            try (FileInputStream input = new FileInputStream(file)) {
+                byte[] buffer = new byte[65536];
+                int n;
+                while ((n = input.read(buffer)) != -1) {
+                    if (!session.active()) throw new IOException("Session ended");
+                    out.write(buffer, 0, n);
+                }
+            }
+        });
+        if (saved != null) new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(context,
+                context.getString(R.string.download_saved, safeName), Toast.LENGTH_LONG).show());
+    }
+
+    private static Uri save(Context context, String name, String mime, Writer writer) throws IOException {
+        if (name.isEmpty() || name.equals(".") || name.equals("..")) name = "download";
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                ? toMediaStore(context, request, name, mime, session)
-                : toAppFolder(context, request, name, session);
+                ? toMediaStore(context, name, mime, writer)
+                : toAppFolder(context, name, writer);
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private static Uri toMediaStore(Context context, Request request, String name, String mime,
-                                    RangeDownload.Session session) throws IOException {
+    private static Uri toMediaStore(Context context, String name, String mime, Writer writer) throws IOException {
         ContentResolver resolver = context.getContentResolver();
         ContentValues values = new ContentValues();
         values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
@@ -69,7 +100,7 @@ final class FileDownload {
         try {
             try (OutputStream out = resolver.openOutputStream(uri)) {
                 if (out == null) throw new IOException("No output");
-                RangeDownload.copy(ProxySettings.client(context), request, out, session);
+                writer.copy(out);
             }
             values.clear();
             values.put(MediaStore.MediaColumns.IS_PENDING, 0);
@@ -82,8 +113,7 @@ final class FileDownload {
     }
 
     /** Before Android 10, avoid a storage permission and never overwrite an earlier download. */
-    private static Uri toAppFolder(Context context, Request request, String name,
-                                   RangeDownload.Session session) throws IOException {
+    private static Uri toAppFolder(Context context, String name, Writer writer) throws IOException {
         File folder = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
         if (folder == null) throw new IOException("No storage");
         File file = new File(folder, name);
@@ -93,7 +123,7 @@ final class FileDownload {
         }
         try {
             try (OutputStream out = new FileOutputStream(file)) {
-                RangeDownload.copy(ProxySettings.client(context), request, out, session);
+                writer.copy(out);
             }
             return FileProvider.getUriForFile(context, context.getPackageName() + ".provider", file);
         } catch (IOException | RuntimeException error) {

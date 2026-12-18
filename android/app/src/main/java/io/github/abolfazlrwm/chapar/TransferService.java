@@ -16,12 +16,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
 
-/**
- * Keeps the app's process alive while the page transfers files with the app in the background,
- * and shows their progress. The page itself moves the bytes; this service only keeps Android
- * from stopping it and tells the person what is happening. When the app is fully closed the
- * transfer stops, and the page resumes kept transfers on the next launch.
- */
+/** Keeps legacy and non-persistent WebView transfers alive. Native jobs own their notifications. */
 public class TransferService extends Service {
     static final String CHANNEL_ID = "chapar_transfers";
     static final int NOTIFICATION_ID = 4107;

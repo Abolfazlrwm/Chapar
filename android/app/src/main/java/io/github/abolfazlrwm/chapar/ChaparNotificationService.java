@@ -281,6 +281,7 @@ public class ChaparNotificationService extends Service {
             // The page may have saved a newer login in the meantime, which must stay.
             if (socketToken.equals(prefs().getString(ServerConfigActivity.KEY_AUTH_TOKEN, ""))) {
                 prefs().edit().remove(ServerConfigActivity.KEY_AUTH_TOKEN).apply();
+                TransferWorker.purge(ChaparNotificationService.this);
                 stopSelf();
             } else {
                 connect();

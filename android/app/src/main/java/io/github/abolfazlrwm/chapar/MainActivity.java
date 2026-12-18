@@ -339,7 +339,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         if (pageInterface != null) pageInterface.stopCallAudio();
-        // The page that moved the bytes is gone; kept transfers resume on the next launch.
+        // Stop only the page notification. WorkManager jobs have independent lifetimes.
         TransferService.update(this, 0, 0);
         super.onDestroy();
     }

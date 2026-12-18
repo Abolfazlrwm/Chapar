@@ -109,6 +109,12 @@ public class WebAppInterface {
         callAudio.stop();
     }
 
+    /** A bounded command, accepted only for the active session and configured HTTPS server. */
+    @JavascriptInterface
+    public String transferV1(String token, String json) {
+        return TransferWorker.command(activity.getApplicationContext(), token, json);
+    }
+
     /** Running uploads and downloads: an ongoing notification keeps them alive in the background. */
     @JavascriptInterface
     public void setTransferState(final int count, final int percent) {
@@ -125,6 +131,7 @@ public class WebAppInterface {
                     .putString(ServerConfigActivity.KEY_USER_ID, userId != null ? userId : "")
                     .apply();
 
+            TransferWorker.sweep(activity);
             // Start background notification service
             ChaparNotificationService.start(activity);
             PowerHelper.askForExemptionOnce(activity);
@@ -140,6 +147,7 @@ public class WebAppInterface {
                     .remove(ServerConfigActivity.KEY_USER_ID)
                     .apply();
 
+            TransferWorker.purge(activity);
             // Stop background notification service
             ChaparNotificationService.stop(activity);
             // The chats' shortcuts name the people in them, so they leave with the account.
