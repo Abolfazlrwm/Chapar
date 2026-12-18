@@ -10,6 +10,7 @@ import { useStore } from "../store";
 import { THEMES, applyTheme, currentTheme } from "../theme";
 import type { Account, Message, Session, Settings as ServerSettings } from "../types";
 import { formatNumber, formatSize } from "../format";
+import { APP_VERSION } from "../version";
 import { Avatar } from "./common";
 
 export function Settings({ client, onClose, onAddAccount, onSwitched }: {
@@ -216,6 +217,11 @@ export function Settings({ client, onClose, onAddAccount, onSwitched }: {
         </ul>
         <button class="link" onClick={onAddAccount} data-testid="add-account">+ افزودن حساب</button>
         <button class="danger wide" onClick={() => void logout()} data-testid="logout">خروج از این حساب</button>
+
+        <p class="about hint" data-testid="about">
+          چاپار <span dir="ltr">v{APP_VERSION}</span> · © Abolfazlrwm ·{" "}
+          <a href="https://github.com/Abolfazlrwm/Chapar" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </p>
       </div>
     </aside>
   );

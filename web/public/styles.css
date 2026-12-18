@@ -263,3 +263,12 @@ details summary { color: var(--muted); cursor: pointer; font-size: 0.9rem; }
 .stat strong { font-size: 1.15rem; }
 .stat span { font-size: 0.75rem; color: var(--muted); }
 progress { width: 100%; accent-color: var(--accent); }
+
+.about {
+  margin: 20px 0 4px;
+  text-align: center;
+  font-size: 12px;
+}
+.about a {
+  color: inherit;
+}

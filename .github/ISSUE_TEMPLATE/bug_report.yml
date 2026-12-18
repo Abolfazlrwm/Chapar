@@ -24,7 +24,7 @@ body:
     attributes:
       label: نسخه · Version
       description: پایین منوی اصلی یا تنظیمات نوشته شده است · Shown at the bottom of the main menu or settings
-      placeholder: "1.17.0"
+      placeholder: "2.0.0"
     validations:
       required: true
   - type: textarea
