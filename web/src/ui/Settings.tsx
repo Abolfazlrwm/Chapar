@@ -151,6 +151,8 @@ export function Settings({ client, onClose, onAddAccount, onSwitched }: {
           </label>
         )}
 
+        {!me.bot && <PasswordForm client={client} onChanged={() => client.api.sessions().then(setSessions).catch(() => undefined)} />}
+
         <h3>دستگاه‌های فعال</h3>
         <ul class="sessions">
           {sessions.map((session) => (
@@ -332,6 +334,61 @@ function AndroidNotifications() {
           <button class="link" onClick={() => bridge.requestBatteryExemption()}>اجازهٔ کار در پس‌زمینه</button>
         </p>
       )}
+    </>
+  );
+}
+
+/** Change password; every other device is signed out. */
+function PasswordForm({ client, onChanged }: { client: Client; onChanged(): void }) {
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [repeat, setRepeat] = useState("");
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: Event) {
+    event.preventDefault();
+    if (next !== repeat) return setStatus({ ok: false, text: "رمز تازه و تکرار آن یکسان نیستند" });
+    if (new TextEncoder().encode(next).length < 8) return setStatus({ ok: false, text: "رمز عبور باید دست‌کم ۸ نویسه باشد" });
+    setBusy(true);
+    try {
+      const result = await client.api.changePassword(current, next);
+      setStatus({
+        ok: true,
+        text: result.ended_sessions
+          ? `رمز عبور تغییر کرد و ${formatNumber(result.ended_sessions)} دستگاه دیگر خارج شد.`
+          : "رمز عبور تغییر کرد.",
+      });
+      setCurrent("");
+      setNext("");
+      setRepeat("");
+      onChanged();
+    } catch (failure) {
+      setStatus({ ok: false, text: describe(failure) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <h3>امنیت</h3>
+      {!open ? (
+        <button class="link" onClick={() => setOpen(true)} data-testid="change-password">تغییر رمز عبور</button>
+      ) : (
+        <form class="password-form" onSubmit={(e) => void submit(e)}>
+          <input type="password" autocomplete="current-password" placeholder="رمز فعلی" value={current}
+            onInput={(e) => setCurrent(e.currentTarget.value)} data-testid="password-current" required />
+          <input type="password" autocomplete="new-password" placeholder="رمز تازه (دست‌کم ۸ نویسه)" value={next}
+            onInput={(e) => setNext(e.currentTarget.value)} data-testid="password-new" required />
+          <input type="password" autocomplete="new-password" placeholder="تکرار رمز تازه" value={repeat}
+            onInput={(e) => setRepeat(e.currentTarget.value)} data-testid="password-repeat" required />
+          <button class="primary" disabled={busy} data-testid="password-save">ذخیرهٔ رمز تازه</button>
+          <p class="hint">پس از تغییر رمز، همهٔ دستگاه‌های دیگر از حساب خارج می‌شوند.</p>
+        </form>
+      )}
+      {status && <p class={status.ok ? "hint" : "hint error"} data-testid="password-status">{status.text}</p>}
     </>
   );
 }

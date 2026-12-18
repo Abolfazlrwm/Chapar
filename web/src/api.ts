@@ -89,6 +89,9 @@ export class Api {
   updateMe(display_name: string) {
     return this.request<Account>("PATCH", "/v2/me", { body: { display_name } });
   }
+  changePassword(current_password: string, new_password: string) {
+    return this.request<{ ended_sessions: number }>("POST", "/v2/me/password", { body: { current_password, new_password } });
+  }
   sessions() {
     return this.request<Session[]>("GET", "/v2/sessions");
   }

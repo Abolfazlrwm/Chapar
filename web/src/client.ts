@@ -615,5 +615,6 @@ export function errorText(code: string, fallback: string): string {
   if (code === "bad_request" && /Username/.test(fallback)) return "نام کاربری باید ۳ تا ۳۲ نویسه از a-z، 0-9 و _ باشد و با حرف شروع شود";
   if (code === "bad_request" && /Password/.test(fallback)) return "رمز عبور باید دست‌کم ۸ نویسه باشد";
   if (code === "payload_too_large" && /quota/.test(fallback)) return "فضای ذخیره‌سازی شما پر شده است";
+  if (code === "forbidden" && /Current password/.test(fallback)) return "رمز فعلی نادرست است";
   return messages[code] ?? fallback;
 }

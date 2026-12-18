@@ -77,6 +77,7 @@ async fn authed(
             push::unsubscribe(ctx, auth, id).await
         }
         (Method::Patch, ["v2", "me"]) => update_me(ctx, auth, req).await,
+        (Method::Post, ["v2", "me", "password"]) => change_password(ctx, auth, req).await,
         (Method::Get, ["v2", "accounts", "search"]) => search(ctx, req).await,
         (Method::Get, ["v2", "accounts", id]) => get_account(ctx, id).await,
         (Method::Get, ["v2", "conversations"]) => {
@@ -356,6 +357,81 @@ async fn end_session(ctx: &Ctx, auth: &Auth, session_id: &str) -> AppResult<Resp
     )?;
     let _ = stub.fetch_with_request(request).await;
     no_content()
+}
+
+/// `POST /v2/me/password`: changes the password and signs out every other device.
+async fn change_password(ctx: &Ctx, auth: &Auth, req: &mut Request) -> AppResult<Response> {
+    let body: ChangePasswordRequest = read_json(req).await?;
+    if auth.account.bot {
+        return Err(ApiError::forbidden("Bots sign in with tokens, not passwords").into());
+    }
+    validate::password(&body.new_password)?;
+    let now = now_ms();
+    // Shares the login throttle so the current password cannot be brute-forced here.
+    let key = format!("u:{}", auth.account.username);
+    if let Some(until) = throttle::locked_until(store::attempts(&ctx.db, &key).await?, now) {
+        let seconds = (until - now + 999) / 1000;
+        return Err(ApiError::new(
+            ErrorCode::RateLimited,
+            format!("Too many failed attempts; try again in {seconds} seconds"),
+        )
+        .into());
+    }
+    let credentials = store::credentials(&ctx.db, &auth.account.username)
+        .await?
+        .ok_or_else(ApiError::unauthorized)?;
+    if !platform::verify_password(&body.current_password, Some(&credentials.password_hash)).await? {
+        let record = throttle::after_failure(
+            store::attempts(&ctx.db, &key).await?,
+            now,
+            limits::LOGIN_MAX_FAILURES,
+        );
+        store::save_attempts(&ctx.db, &key, record).await?;
+        return Err(ApiError::forbidden("Current password is incorrect").into());
+    }
+    store::clear_attempts(&ctx.db, &key).await?;
+    let hash = platform::hash_password(&body.new_password).await?;
+
+    #[derive(serde::Deserialize)]
+    struct IdRow {
+        id: String,
+    }
+    let me = &auth.account.id;
+    let others = store::all::<IdRow>(
+        &ctx.db,
+        "SELECT id FROM sessions WHERE account_id = ? AND id <> ?",
+        &[s(me), s(&auth.session_id)],
+    )
+    .await?;
+    ctx.db
+        .batch(vec![
+            store::stmt(
+                &ctx.db,
+                "UPDATE accounts SET password_hash = ?, updated_at = ? WHERE id = ?",
+                &[s(&hash), n(now), s(me)],
+            )?,
+            store::stmt(
+                &ctx.db,
+                "DELETE FROM push_subscriptions WHERE account_id = ? AND session_id <> ?",
+                &[s(me), s(&auth.session_id)],
+            )?,
+            store::stmt(
+                &ctx.db,
+                "DELETE FROM sessions WHERE account_id = ? AND id <> ?",
+                &[s(me), s(&auth.session_id)],
+            )?,
+        ])
+        .await?;
+    // Close the other devices' live connections (best effort; their sessions are gone).
+    let stub = internal::inbox_stub(&ctx.env, me)?;
+    for session in &others {
+        let request = internal::json_request(
+            "https://inbox.internal/revoke",
+            &js!({ "session_id": session.id }).to_string(),
+        )?;
+        let _ = stub.fetch_with_request(request).await;
+    }
+    json(&js!({ "ended_sessions": others.len() }), 200)
 }
 
 async fn update_me(ctx: &Ctx, auth: &Auth, req: &mut Request) -> AppResult<Response> {

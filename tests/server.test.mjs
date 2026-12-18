@@ -377,4 +377,23 @@ describe("Chapar 2 server", () => {
     );
     for (const socket of sockets) socket.close();
   });
+  test("changing the password signs out every other device", async () => {
+    const user = await register("pwchg");
+    const laptop = await api("POST", "/v2/sessions", { body: { username: user.username, password: user.password, device_name: "laptop" } });
+    assert.equal(laptop.status, 201);
+    const short = await api("POST", "/v2/me/password", { token: user.token, body: { current_password: user.password, new_password: "short" } });
+    assert.equal(short.status, 400);
+    const wrong = await api("POST", "/v2/me/password", { token: user.token, body: { current_password: "not my password", new_password: "a brand new secret" } });
+    assert.equal(wrong.status, 403);
+    const changed = await api("POST", "/v2/me/password", {
+      token: user.token,
+      body: { current_password: user.password, new_password: "a brand new secret" },
+    });
+    assert.equal(changed.status, 200, JSON.stringify(changed.body));
+    assert.equal(changed.body.ended_sessions, 1);
+    assert.equal((await api("GET", "/v2/me", { token: user.token })).status, 200);
+    assert.equal((await api("GET", "/v2/me", { token: laptop.body.token })).status, 401);
+    assert.equal((await api("POST", "/v2/sessions", { body: { username: user.username, password: user.password } })).status, 401);
+    assert.equal((await api("POST", "/v2/sessions", { body: { username: user.username, password: "a brand new secret" } })).status, 201);
+  });
 });

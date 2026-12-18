@@ -304,3 +304,9 @@ progress { width: 100%; accent-color: var(--accent); }
   font-size: 20px;
   letter-spacing: 1px;
 }
+
+.password-form {
+  display: grid;
+  gap: 8px;
+  max-width: 360px;
+}

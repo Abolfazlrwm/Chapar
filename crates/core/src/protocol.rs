@@ -252,6 +252,12 @@ pub struct LoginRequest {
 }
 
 #[derive(Clone, Debug, Deserialize)]
+pub struct ChangePasswordRequest {
+    pub current_password: String,
+    pub new_password: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
 pub struct UpdateMeRequest {
     pub display_name: Option<String>,
 }

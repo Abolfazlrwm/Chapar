@@ -192,6 +192,7 @@ An [Attachment](#attachment) plus:
 | `DELETE /v2/sessions/{id}` | — | `204`, ends another session of yours |
 | `GET /v2/me` | — | `Account` |
 | `PATCH /v2/me` | `{display_name?}` | `Account` |
+| `POST /v2/me/password` | `{current_password, new_password}` | `{ended_sessions}`; every other session is signed out (`403` if the current password is wrong) |
 | `GET /v2/me/settings` | — | `{push_previews}` |
 | `PATCH /v2/me/settings` | `{push_previews?}` | `{push_previews}` |
 | `GET /v2/accounts/search?q=` | — | `[Account]`, username prefix search |
@@ -293,7 +294,7 @@ Chapar carries WebRTC signalling; media flows peer to peer.
 
 | Method and path | Body | Response |
 |---|---|---|
-| `GET /v2/calls/config` | — | `{ice_servers: [{urls, username?, credential?}]}` |
+| `GET /v2/calls/config` | — | `{ice_servers: [{urls, username?, credential?}]}`; includes TURN relays with one-day credentials when the server has TURN enabled |
 | `POST /v2/conversations/{id}/signal` | `{to?: account_id, kind, data}` | number of sockets reached |
 
 `kind` is a short string such as `ring`, `offer`, `answer`, `ice` or `hangup`; `data` is any JSON value up
