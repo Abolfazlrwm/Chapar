@@ -124,7 +124,7 @@ public class NotificationServiceTest {
         context.stopService(new Intent(context, NotificationService.class));
         notifications.cancelAll();
         for (WebSocket socket : sockets) {
-            socket.cancel();
+            socket.close(1001, "test finished");
         }
         try {
             server.shutdown();
@@ -177,7 +177,7 @@ public class NotificationServiceTest {
         waitFor("cursor saved", () -> NativeStore.cursor(context, ACCOUNT) == 5 ? Boolean.TRUE : null);
 
         // A dropped connection resumes from the saved cursor.
-        live.cancel();
+        live.close(1001, "server restart");
         WebSocket resumed = sockets.poll(30, TimeUnit.SECONDS);
         assertNotNull("service did not reconnect", resumed);
         RecordedRequest again = liveRequests.poll(1, TimeUnit.SECONDS);
