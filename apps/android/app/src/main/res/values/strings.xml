@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Abolfazlrwm -->
 <resources>
     <string name="app_name">چاپار</string>
+    <string name="channel_messages">پیام‌ها</string>
+    <string name="channel_messages_description">اعلان پیام‌های تازه</string>
+    <string name="channel_connection">اتصال پس‌زمینه</string>
+    <string name="channel_connection_description">اعلان ثابتی که اندروید برای فعال ماندن اتصال لازم دارد؛ می‌توانید آن را پنهان کنید.</string>
+    <string name="service_running">دریافت پیام‌ها در پس‌زمینه فعال است</string>
+    <string name="sender_in_group">%1$s در %2$s</string>
+    <string name="new_message">پیام جدید</string>
+    <string name="secret_message">🔒 پیام محرمانهٔ جدید</string>
+    <string name="kind_photo">📷 عکس</string>
+    <string name="kind_video">🎬 ویدئو</string>
+    <string name="kind_audio">🎵 موسیقی</string>
+    <string name="kind_voice">🎤 پیام صوتی</string>
+    <string name="kind_file">📄 فایل</string>
 </resources>
