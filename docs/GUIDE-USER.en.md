@@ -1,5 +1,10 @@
 # Chapar / user guide
 
+### 1.17 · Background transfers on Android
+
+1. **Transfers continue with the app closed.** In the Android app, the first time you send or receive a file larger than 1 MB, Chapar asks whether Android may keep the file temporarily and continue the transfer. With Continue in background, sending and receiving go on even after you close the app from recents, with progress in a notification. A lost connection pauses the transfer, which resumes where it stopped. Save also puts files in Downloads in the background. Change this under Main menu → Data and storage → Transfers.
+2. **Good to know.** Force-stopping the app in Android settings stops transfers until you open it again, and battery saving may slow them. An album is committed when you reopen the app. Signing out cancels that account's native transfers and deletes their temporary files. This needs an HTTPS server.
+
 ### 1.16 · Screen sharing, album browsing and camera recovery
 
 1. **Share your screen in a video call.** On the web or in the Windows app, tap Share screen and pick a screen or window. It replaces your camera without dropping the call; the other person sees it whole, labelled as your screen. Stop sharing, or the browser's own Stop sharing bar, brings the camera back. Close private messages and notifications first: everything on the screen is visible. The Windows app asks before every share and, with several monitors, which one. The Android app and voice calls do not offer it.

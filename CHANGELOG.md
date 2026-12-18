@@ -2,6 +2,15 @@
 
 Chapar is an independent, noncommercial fork of [Abraneh by DarkPoesidon](https://github.com/DarkPoesidon/Abraneh), maintained by Abolfazlrwm. Each version links to its full Persian release notes, which include upgrade steps and known limits.
 
+## 1.17.0 · Native background transfers on Android
+
+- With "Continue transfers after closing" on, the Android app hands approved uploads, downloads and saves to Android's WorkManager. They continue after the app is closed from recents, wait out a lost connection and resume where they stopped: uploads from the last part the server acknowledged (each part checked with SHA-256, the same message id, so no duplicate message), downloads from the last byte kept on the device. Progress shows in a notification; pause, resume and cancel still work from the app. Signing out, an ended session or a server change cancels the native jobs and deletes their private files. Browsers and the Windows app keep the earlier path. The transfer protocol is unchanged.
+- GitHub Actions are pinned by commit to Node 24 releases; the Node 20 deprecation warnings are gone.
+- Versions 1.8 to 1.15, built before this repository existed, are published as archived pre-releases with their own source snapshots.
+- Tests: eight Android transfer engine tests against a mock server, three tests of the page-to-Android handoff across closing and reopening the page, and a stable synthetic camera for the call quality test.
+
+[Release notes](docs/releases/1.17.0.fa.md)
+
 ## 1.16.1 · Camera recovery in video calls, photo editor fixes
 
 - A camera that stops on its own during a video call (unplugged, taken by another app, switched off by the system, a driver error) now opens again in the same video channel, without renegotiating the call; a camera that is restarting gets a second try 2.5 seconds later. If it can't, the person is told, their frozen preview is hidden, and the camera button opens it again. A camera the person turned off stays off; a camera that stops during a screen share returns when sharing stops; a camera that keeps dropping waits for the person after three automatic tries; hanging up releases every camera opened during the call. Before, the picture stayed frozen for the rest of the call and the camera button could not bring it back.

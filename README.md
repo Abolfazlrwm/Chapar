@@ -9,13 +9,21 @@
 [![Release](https://img.shields.io/github/v/release/Abolfazlrwm/Chapar?display_name=tag)](https://github.com/Abolfazlrwm/Chapar/releases/latest)
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-f59e0b)](LICENSE)
 
-**نسخهٔ ۱.۱۶.۱ (MVP) · پیش‌نمایش غیرتجاری · تغییرات و نگهداری: Abolfazlrwm**
+**نسخهٔ ۱.۱۷.۰ · پیش‌نمایش غیرتجاری · تغییرات و نگهداری: Abolfazlrwm**
 
 پیام‌رسان فارسی و انگلیسی روی سروری که خودت اداره می‌کنی. چاپار انشعابی مستقل از [ابرانه، اثر DarkPoesidon](https://github.com/DarkPoesidon/Abraneh) است؛ نسخهٔ رسمی ابرانه یا کلاینت تلگرام نیست.
 
 ![تصاویر واقعی گالری، پخش موسیقی، آمار و استیکر با دادهٔ ساختگی](docs/preview.png)
 
-**دریافت:** [آخرین نسخه](https://github.com/Abolfazlrwm/Chapar/releases/latest) شامل نصب‌کنندهٔ سرور برای کلادفلر، اپ اندروید و اپ ویندوز است، همراه با `SHA256SUMS`. برای امتحان بدون هیچ حسابی، بخش «اول بدون حساب کلادفلر امتحان کن» را ببین.
+**دریافت:** [آخرین نسخه](https://github.com/Abolfazlrwm/Chapar/releases/latest) شامل نصب‌کنندهٔ سرور برای کلادفلر، اپ اندروید، اپ ویندوز و بستهٔ آزمایش محلی است، همراه با `SHA256SUMS`. نسخه‌های قبلی، از ۱.۸ به بعد، هم در [صفحهٔ انتشارها](https://github.com/Abolfazlrwm/Chapar/releases) هستند. برای امتحان بدون هیچ حسابی، بخش «اول بدون حساب کلادفلر امتحان کن» را ببین.
+
+### تغییرات ۱.۱۷
+
+- **انتقال فایل در پس‌زمینهٔ اندروید:** با روشن بودن «ادامهٔ انتقال پس از بستن برنامه»، ارسال، دریافت و ذخیرهٔ فایل به WorkManager اندروید سپرده می‌شود و حتی بعد از بستن برنامه ادامه پیدا می‌کند. با قطع اینترنت صبر می‌کند و از همان بخش ادامه می‌دهد، بدون پیام تکراری. خروج از حساب یا تغییر سرور همه را لغو و پاک می‌کند.
+- **گردش‌کار گیت‌هاب با Node 24:** همهٔ اکشن‌ها ارتقا یافتند و با شناسهٔ کامیت ثابت شدند؛ هشدارها صفر شد.
+- **همهٔ نسخه‌ها روی گیت‌هاب:** نسخه‌های ۱.۸ تا ۱.۱۵ با سورس و فایل‌های همان نسخه به‌صورت بایگانی منتشر شدند.
+
+[یادداشت نسخه و محدودیت‌ها](docs/releases/1.17.0.fa.md) · [فهرست تغییرات](CHANGELOG.md)
 
 ### تغییرات ۱.۱۶
 
@@ -138,7 +146,7 @@ npm run installer:build
 
 بستهٔ سرور در `dist/CHAPAR-Installer` ساخته می‌شود. این دستورها برنامه را عمومی نمی‌کنند. انتشار عمومی فقط با برچسب `installer-vX.Y.Z` روی گیت‌هاب و کلیدهای محفوظ در CI انجام می‌شود؛ [راهنمای انتشار](docs/RELEASE.fa.md) را ببین.
 
-[راهنمای کاربر](docs/GUIDE-USER.fa.md) · [راهنمای انتشار](docs/RELEASE.fa.md) · [آزمون‌ها و محدودیت‌ها](docs/VERIFICATION.fa.md) · [یادداشت نسخه](docs/releases/1.16.1.fa.md) · [فهرست تغییرات](CHANGELOG.md) · [الهام‌ها و مراجع طراحی](docs/INSPIRATION.md)
+[راهنمای کاربر](docs/GUIDE-USER.fa.md) · [راهنمای انتشار](docs/RELEASE.fa.md) · [آزمون‌ها و محدودیت‌ها](docs/VERIFICATION.fa.md) · [یادداشت نسخه](docs/releases/1.17.0.fa.md) · [فهرست تغییرات](CHANGELOG.md) · [الهام‌ها و مراجع طراحی](docs/INSPIRATION.md)
 
 ## انتساب و مجوز
 
@@ -150,9 +158,9 @@ npm run installer:build
 
 ### English
 
-**Chapar 1.16.1 (MVP)** is an independent, noncommercial self-hosted messenger preview maintained by **Abolfazlrwm**, based on [Abraneh by DarkPoesidon](https://github.com/DarkPoesidon/Abraneh). This is not an official upstream release. Use Node.js 24, run `npm ci` then `npm run demo` from the project root, and open the printed loopback URL. Use only the fictional accounts printed by the demo. For a real installation, start with a separate, fresh server. Ordinary chats are not end-to-end encrypted. Release files come with a signed `SHA256SUMS` and GitHub build provenance, and the Android APK is signed with the project's own key; the Windows installer has no Authenticode signature yet.
+**Chapar 1.17.0** is an independent, noncommercial self-hosted messenger preview maintained by **Abolfazlrwm**, based on [Abraneh by DarkPoesidon](https://github.com/DarkPoesidon/Abraneh). This is not an official upstream release. Use Node.js 24, run `npm ci` then `npm run demo` from the project root, and open the printed loopback URL. Use only the fictional accounts printed by the demo. For a real installation, start with a separate, fresh server. Ordinary chats are not end-to-end encrypted. Release files come with a signed `SHA256SUMS` and GitHub build provenance, and the Android APK is signed with the project's own key; the Windows installer has no Authenticode signature yet.
 
-1.16 is the first release built and published from this repository: screen sharing in video calls (web and Windows, no renegotiation, works without a camera), browsing an album's photos in the viewer with buttons, arrow keys and swipes, and automated GitHub builds that test the server on Linux, Windows and macOS, the interface in Chrome, the Windows app against a local server and the APK on an Android emulator. Releases carry `SHA256SUMS`, an Ed25519 signature and build provenance. 1.16.1 reopens a camera that stops on its own during a video call, or tells the person and lets the camera button reopen it, and fixes two photo editor bugs (a pause while typing lost the following characters; undo after a style change seemed to do nothing). [Download the latest release](https://github.com/Abolfazlrwm/Chapar/releases/latest).
+1.16 is the first release built and published from this repository: screen sharing in video calls (web and Windows, no renegotiation, works without a camera), browsing an album's photos in the viewer with buttons, arrow keys and swipes, and automated GitHub builds that test the server on Linux, Windows and macOS, the interface in Chrome, the Windows app against a local server and the APK on an Android emulator. Releases carry `SHA256SUMS`, an Ed25519 signature and build provenance. 1.16.1 reopens a camera that stops on its own during a video call, or tells the person and lets the camera button reopen it, and fixes two photo editor bugs (a pause while typing lost the following characters; undo after a style change seemed to do nothing). 1.17 hands approved Android transfers to WorkManager, so uploads, downloads and saves continue after the app is closed and resume after a lost connection. Earlier versions from 1.8 are on the releases page as archives. [Download the latest release](https://github.com/Abolfazlrwm/Chapar/releases/latest).
 
 1.15 adds transfers that continue after the app is closed and reopened (kept on the device only with consent, isolated per account and server), progressive music and video playback through short-lived single-file addresses, Telegram-style photo and video albums committed atomically, a non-destructive photo editor (crop, rotate, flip, draw, Persian and English text, undo, light output for slow links) and up to five accounts per device with unread totals and strict separation of drafts, caches, transfers, settings and notifications. No D1 migration beyond 0017. Run `npm run test:115` for the seven new browser scenarios.
 

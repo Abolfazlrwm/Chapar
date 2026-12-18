@@ -1,5 +1,5 @@
 /*! Copyright (c) 2026 DarkPoesidon. Abraneh: https://github.com/DarkPoesidon/Abraneh. PolyForm Noncommercial 1.0.0; see LICENSE and NOTICE. */
-const CACHE_NAME = 'chapar-messenger-1.16.1';
+const CACHE_NAME = 'chapar-messenger-1.17.0';
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
