@@ -329,7 +329,8 @@ else {
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null);
     loadConfig();
-    const allowed = ['media', 'notifications', 'clipboard-sanitized-write', 'fullscreen'];
+    // display-capture only opens the screen picker below; nothing is shared until the person confirms there.
+    const allowed = ['media', 'notifications', 'clipboard-sanitized-write', 'fullscreen', 'display-capture'];
     session.defaultSession.setPermissionRequestHandler((contents, permission, grant, details) => grant(allowed.includes(permission) && onServerPage(details.requestingUrl || contents.getURL())));
     session.defaultSession.setPermissionCheckHandler((_contents, permission, origin) => allowed.includes(permission) && onServerPage(origin));
     session.defaultSession.setDisplayMediaRequestHandler(shareScreen);

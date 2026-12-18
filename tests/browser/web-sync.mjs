@@ -56,8 +56,12 @@ try {
     viewport: { width: 390, height: 810 },
   });
   await context.addInitScript((account) => {
-    localStorage.setItem('chapar_msg_token', account.token);
-    localStorage.setItem('chapar_msg_user', JSON.stringify(account.user));
+    // Sign each tab in once: a tab reloads when another tab signs out, and must then stay signed out.
+    if (!sessionStorage.getItem('chapar-test-seeded')) {
+      sessionStorage.setItem('chapar-test-seeded', '1');
+      localStorage.setItem('chapar_msg_token', account.token);
+      localStorage.setItem('chapar_msg_user', JSON.stringify(account.user));
+    }
     const PlatformSocket = window.WebSocket;
     window.stats = { ready: 0, closed: 0, unavailable: false };
     window.WebSocket = class extends PlatformSocket {

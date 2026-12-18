@@ -26,8 +26,11 @@ import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
+// Robolectric 4.14 runs Android up to 35; like the other Robolectric tests, this one uses 34.
 @RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
 public class AddressFailoverTest {
     // Signed by Node as WebCrypto signs (r||s), so the DER conversion meets real server output.
     private static final String KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcopY7ju9eL0hY62zgx4Oh+DMr2s5A9bjxkSeG315AANmewgMJw4YMbV8hpPGfTSyrDEzMKCpOoac6X/m95kAhw==";

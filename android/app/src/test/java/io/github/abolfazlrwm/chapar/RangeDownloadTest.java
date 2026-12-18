@@ -35,8 +35,14 @@ public class RangeDownloadTest {
         return new MockResponse().setResponseCode(206).setHeader("Content-Range", "bytes " + range).setBody(body);
     }
 
+    // Declares eight bytes, sends four and closes cleanly: the same cut on every operating system.
+    // (A disconnect in the middle of the body raced the client on Linux and sometimes delivered nothing.)
+    private MockResponse cutAfterHalf() {
+        return part("0-7/8", "abcd").setHeader("Content-Length", "8").setSocketPolicy(SocketPolicy.DISCONNECT_AT_END);
+    }
+
     @Test public void resumesOnlyUnwrittenBytes() throws Exception {
-        server.enqueue(part("0-7/8", "abcdefgh").setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
+        server.enqueue(cutAfterHalf());
         server.enqueue(part("4-7/8", "efgh"));
         RangeDownload.copy(client, request, saved, () -> true);
         assertEquals("abcdefgh", saved.toString("UTF-8"));
@@ -45,7 +51,7 @@ public class RangeDownloadTest {
     }
 
     @Test public void neverAppendsAFullReplay() throws Exception {
-        server.enqueue(part("0-7/8", "abcdefgh").setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
+        server.enqueue(cutAfterHalf());
         server.enqueue(new MockResponse().setBody("abcdefgh"));
         assertThrows(IOException.class, () -> RangeDownload.copy(client, request, saved, () -> true));
         assertEquals("abcd", saved.toString("UTF-8"));

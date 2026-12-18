@@ -15,7 +15,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function until(check, label, timeout = 20000) {
   const end = Date.now() + timeout;
   while (Date.now() < end) {
-    if (await check()) return;
+    // Switching accounts reloads the page; a check made during that reload is simply tried again.
+    if (await check().catch(() => false)) return;
     await sleep(150);
   }
   throw new Error('Timed out: ' + label);

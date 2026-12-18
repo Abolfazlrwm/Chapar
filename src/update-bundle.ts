@@ -60,7 +60,8 @@ export async function releaseFiles(version:string|undefined,fetcher:typeof fetch
   }
 }
 export async function downloadBundle(version?:string,fetcher:typeof fetch=fetch) {
-  if (UPDATE_PUBLIC_KEY === 'CHAPAR_NOT_CONFIGURED') throw new Error('Chapar release channel is not configured.');
+  // Compared as a plain string: once configured, the pinned key is a literal TypeScript knows can't match.
+  if ((UPDATE_PUBLIC_KEY as string) === 'CHAPAR_NOT_CONFIGURED') throw new Error('Chapar release channel is not configured.');
   if(version&&!validVersion(version))throw new Error('شمارهٔ نسخه معتبر نیست.');
   const base=version?`${RELEASE_ROOT}/download/installer-v${version}`:`${RELEASE_ROOT}/latest/download`;
   const [payload,signature]=await releaseFiles(version,fetcher);
