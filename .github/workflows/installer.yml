@@ -15,8 +15,8 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           cache: npm
@@ -54,7 +54,7 @@ jobs:
         run: |
           zip -qr chapar-installer.zip CHAPAR-Installer
           tar -czf chapar-installer.tar.gz CHAPAR-Installer
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: runner.os == 'Linux' && !startsWith(github.ref, 'refs/tags/installer-v') && (startsWith(github.ref, 'refs/tags/installer-v') || github.event_name == 'workflow_dispatch')
         with:
           name: chapar-installer
@@ -63,7 +63,7 @@ jobs:
             dist/chapar-installer.tar.gz
             dist/chapar-update.json
             dist/chapar-update.sig
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: runner.os == 'Linux' && startsWith(github.ref, 'refs/tags/installer-v')
         with:
           path: |
@@ -94,23 +94,23 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: ${{ !startsWith(github.ref, 'refs/tags/installer-v') }}
         with:
           name: chapar-installer
           path: package
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: ${{ !startsWith(github.ref, 'refs/tags/installer-v') }}
         with:
           name: android-apk
           path: package
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: ${{ !startsWith(github.ref, 'refs/tags/installer-v') }}
         with:
           name: windows-installer
           path: package
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: startsWith(github.ref, 'refs/tags/installer-v')
         with:
           path: |
@@ -121,14 +121,14 @@ jobs:
           key: release-${{ github.run_id }}-server
           enableCrossOsArchive: true
           fail-on-cache-miss: true
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: startsWith(github.ref, 'refs/tags/installer-v')
         with:
           path: android/chapar-messenger-android-universal.apk
           key: release-${{ github.run_id }}-android
           enableCrossOsArchive: true
           fail-on-cache-miss: true
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: startsWith(github.ref, 'refs/tags/installer-v')
         with:
           path: windows/dist/chapar-messenger-windows-setup.exe
@@ -142,10 +142,11 @@ jobs:
           mkdir package
           cp dist/chapar-installer.zip dist/chapar-installer.tar.gz dist/chapar-update.json dist/chapar-update.sig \
             android/chapar-messenger-android-universal.apk windows/dist/chapar-messenger-windows-setup.exe package/
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         if: startsWith(github.ref, 'refs/tags/installer-v')
         with:
           subject-path: package/*
+          create-storage-record: false
       - name: Verify and publish the shared release
         shell: bash
         env:
