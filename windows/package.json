@@ -13,13 +13,33 @@
   },
   "build": {
     "appId": "io.github.abolfazlrwm.chapar.desktop",
-    "files": ["main.js", "preload.js", "rules.js", "updates.js", "setup.html", "setup.js", "tray.png", "legal/**", "fonts/**"],
+    "files": [
+      "main.js",
+      "preload.js",
+      "rules.js",
+      "updates.js",
+      "setup.html",
+      "setup.js",
+      "tray.png",
+      "legal/**",
+      "fonts/**"
+    ],
     "artifactName": "chapar-messenger-windows-setup.${ext}",
-    "electronFuses": { "runAsNode": false },
-    "nsis": { "oneClick": true, "perMachine": false }
+    "electronFuses": {
+      "runAsNode": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    }
   },
   "devDependencies": {
     "electron": "45.2.1",
     "electron-builder": "26.18.0"
+  },
+  "overrides": {
+    "tar": "^8.1.9",
+    "cross-spawn": "^7.1.2",
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.18"
   }
 }
