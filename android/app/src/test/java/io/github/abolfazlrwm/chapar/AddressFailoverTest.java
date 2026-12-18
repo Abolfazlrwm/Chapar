@@ -32,12 +32,14 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public class AddressFailoverTest {
-    // Signed by Node as WebCrypto signs (r||s), so the DER conversion meets real server output.
-    private static final String KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcopY7ju9eL0hY62zgx4Oh+DMr2s5A9bjxkSeG315AANmewgMJw4YMbV8hpPGfTSyrDEzMKCpOoac6X/m95kAhw==";
-    private static final String HIGH_CHALLENGE = "vector-challenge-000001aaaaaa";
-    private static final String HIGH = "4p8SolAWHwF1H6ttPbGM+hDh9nrYhgd+YPmvEHfH/Sa+cJjsSRkFGzyY4n39kMhTLLbg9EtKfaHZBCwQaJj7jQ==";
-    private static final String ZERO_CHALLENGE = "vector-challenge-000110aaaaaa";
-    private static final String ZERO = "AKdwev8TCMKkxR7irOqHA887cIViTggRg8ngeSBgAVF2Qz2OgKoHuxmi19AFq3WUJ/1SXvWvpXEgTvaks2Zabw==";
+    // Signed by Node as WebCrypto signs (r||s), over the current "chapar-addresses/1" message, so the DER
+    // conversion meets real server output. HIGH needs a padding byte on both integers; ZERO has one starting
+    // with a zero byte that DER trims. (The earlier fixtures were signed over the upstream format name.)
+    private static final String KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEGBMZvaLO248mblokzS9ojbaL3M98PTVoMnfh3Cu+XpuonNMaagknJm10JwZdXSn54z+WHlC+fCGCvsBDOhI79g==";
+    private static final String HIGH_CHALLENGE = "vector-challenge-000008aaaaaa";
+    private static final String HIGH = "jo5lTQrfHPwEtoI/JXW+QQLJO+wFBlr8SWZPgkU7Oemww5rnnvcppYF3Hq/qxhyGDylm0XKYkxrBXWSNTMcQug==";
+    private static final String ZERO_CHALLENGE = "vector-challenge-000018aaaaaa";
+    private static final String ZERO = "v47u/MOdNPCWJYvHhv/v4sZWZ/6oYxH9yPbjk7lwY3YAl+I455cpX+OOnuvOGPeX9MLJHeDfR8OiKSp9r2/pBw==";
 
     private static JSONObject answer(String key, String signature, String... addresses) throws Exception {
         return new JSONObject().put("format", "chapar-addresses/1").put("publicKey", key).put("signature", signature)

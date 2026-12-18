@@ -8,6 +8,7 @@ Chapar is an independent, noncommercial fork of [Abraneh by DarkPoesidon](https:
 - Album photos can be browsed in the viewer with previous and next buttons, arrow keys that follow the reading direction, and swipes, with a "2 of 5" counter.
 - Automated builds: every change runs the server and installer tests on Linux, Windows and macOS, the interface tests in Chrome, the Windows app against a local server, and the APK on an Android emulator. An `installer-vX.Y.Z` tag publishes every package with `SHA256SUMS`, an Ed25519 signature and build provenance.
 - The free local test package passes progressive playback through and includes a longer track to try it.
+- Fixes: the jump-to-latest button rises above an open reply or edit bar instead of covering its cancel button; screen sharing in the Windows app has the permission it needs and still asks first; Android tests that failed by chance on Linux now behave the same on every OS.
 
 [Release notes](docs/releases/1.16.0.fa.md)
 
