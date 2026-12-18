@@ -89,7 +89,7 @@ npm run migrate:v1 -- --db <نام پایگاه نسخهٔ ۱> --to https://<س�
 | رابط وب | TypeScript، Preact، Service Worker، Web Crypto (ECDH P-256، HKDF، AES-256-GCM) |
 | ویندوز | Tauri 2 (WebView2) |
 | اندروید | Java، WebView با منبع امن داخلی، سرویس پیام‌رسانی پس‌زمینه (OkHttp WebSocket) |
-| کیفیت | آزمون واحد Rust، آزمون سرتاسری روی WebAssembly، آزمون مرورگر Chrome، CI در GitHub Actions |
+| کیفیت | آزمون واحد Rust، آزمون سرتاسری روی WebAssembly، آزمون مرورگر Chrome، آزمون اعلان روی شبیه‌ساز اندروید ۱۴، CI در GitHub Actions |
 
 ## مستندات
 

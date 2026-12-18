@@ -9,6 +9,7 @@
 - **Windows code signing ready**: the installer is signed automatically once a certificate is
   added as the `WINDOWS_CERTIFICATE` secret.
 - More reliable Windows builds (cached bundler tools, retries).
+- Android background notifications are verified on an Android 14 emulator in CI before every release.
 
 ## 2.1.0 — Secret chats and Android background notifications
 
