@@ -474,11 +474,15 @@
       if (field && !field.value) field.value = username;
     }
   }
-  // Another tab switched or signed out: this tab must not keep showing the old account.
+  // Another tab switched, signed in or signed out: this tab must not keep showing the old account.
+  // A new session reloads as that account; a sign-out ends the session here at once, as the server would,
+  // without touching the shared storage that the other tab may already be filling with the next account.
   addEventListener('storage', (event) => {
     if (event.key !== 'chapar_msg_token') return;
     const now = activeToken();
-    if (event.oldValue && now !== event.oldValue) location.replace('/');
+    if (now === (event.oldValue || '')) return;
+    if (now) location.replace('/');
+    else dispatchEvent(new Event('chapar-signed-out'));
   });
 
   window.ChaparAccounts = {

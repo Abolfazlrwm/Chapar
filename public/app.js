@@ -480,8 +480,9 @@
     location.reload();
   });
 
-  function endSession() {
-    if (currentUser?.id && window.ChaparAccounts?.has(currentUser.id)) window.ChaparAccounts.expired(currentUser.id);
+  // elsewhere: another tab already ended this session and owns the shared storage; only this page is cleared.
+  function endSession({ elsewhere = false } = {}) {
+    if (!elsewhere && currentUser?.id && window.ChaparAccounts?.has(currentUser.id)) window.ChaparAccounts.expired(currentUser.id);
     resetReader();
     hub?.destroy();
     hub = null;
@@ -529,14 +530,19 @@
     chats = [];
     for (const id of Object.keys(messagesByChat)) delete messagesByChat[id];
     for (const id of Object.keys(historyState)) delete historyState[id];
-    localStorage.removeItem('chapar_msg_token');
-    localStorage.removeItem('chapar_msg_user');
+    if (!elsewhere) {
+      localStorage.removeItem('chapar_msg_token');
+      localStorage.removeItem('chapar_msg_user');
+    }
     messagesContainer.innerHTML = '';
     chatsList.innerHTML = '';
     activeChatWrapper.style.display = 'none';
     emptyState.style.display = 'flex';
     authOverlay.style.display = 'flex';
   }
+
+  // Another tab signed this account out (accounts.js): end the session here too, without a reload.
+  window.addEventListener('chapar-signed-out', () => { if (token) endSession({ elsewhere: true }); });
 
   // The Android app opens this page with a referrer naming it, which later navigations lose.
   function openServerSettings() {
