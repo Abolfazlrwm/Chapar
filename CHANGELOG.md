@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.1 — وضعیت روشن‌تر تماس صوتی و تصویری
+
+- اگر تماس بعد از پاسخ تا ۲۵ ثانیه وصل نشود، چاپار به‌جای انتظار نامحدود، پیام «تماس روی این شبکه برقرار نشد» و راهنمای کوتاه نشان می‌دهد.
+- قطع موقت شبکه تا ۱۲ ثانیه فرصت بازیابی دارد. پس از برگشت ارتباط، زمان تماس از ابتدا شمارش نمی‌شود.
+- خطاهای دوربین، میکروفون و برقراری تماس از رد تماس یا بی‌پاسخ ماندن آن جدا هستند. تماس دوباره فقط با انتخاب تماس‌گیرنده انجام می‌شود.
+- این تغییر نیازی به فعال‌سازی TURN ندارد. تماس مستقیم همچنان ممکن است روی برخی شبکه‌ها برقرار نشود. پیام‌رسانی و انتشار محتوا به TURN وابسته نیستند.
+
+**Web, Android and Windows:** clearer call errors, a bounded setup time, short disconnection recovery and manual redial. No new service is required.
+
 ## 2.2.0 — Calls everywhere and account security
 
 - **Calls behind strict networks**: built-in support for Cloudflare Realtime TURN (free up to

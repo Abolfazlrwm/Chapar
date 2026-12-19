@@ -295,10 +295,14 @@ Chapar carries WebRTC signalling; media flows peer to peer.
 | Method and path | Body | Response |
 |---|---|---|
 | `GET /v2/calls/config` | — | `{ice_servers: [{urls, username?, credential?}]}`; includes TURN relays with one-day credentials when the server has TURN enabled |
-| `POST /v2/conversations/{id}/signal` | `{to?: account_id, kind, data}` | number of sockets reached |
+| `POST /v2/conversations/{id}/signal` | `{to?: account_id, kind, data}` | `{count}`: inboxes reached, not proof the recipient is online |
 
 `kind` is a short string such as `ring`, `offer`, `answer`, `ice` or `hangup`; `data` is any JSON value up
 to 16 KiB. Without `to` the signal goes to every other member. Recipients receive a `call.signal` event.
+As of 2.2.1 the caller adds an optional `data.call_id` to `ring`. Echo it in subsequent signals for
+that attempt, including `busy` and `hangup`; ignore mismatched IDs. Untagged legacy signals still
+work. A `hangup` with `data.reason: "connection_failed"` indicates a failed connection, not a user
+ending the call. Never display arbitrary remote reason text.
 
 ### Secret chats (end-to-end encryption)
 

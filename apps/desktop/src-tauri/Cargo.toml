@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Abolfazlrwm
 [package]
 name = "chapar-desktop"
-version = "2.2.0"
+version = "2.2.1"
 description = "Chapar desktop app"
 authors = ["Abolfazlrwm"]
 license-file = "../../../LICENSE"
