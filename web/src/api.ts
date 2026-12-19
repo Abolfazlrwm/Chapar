@@ -217,13 +217,14 @@ export class Api {
   }
 
   // calls
-  callConfig() {
-    return this.request<{ ice_servers: RTCIceServer[] }>("GET", "/v2/calls/config");
+  callConfig(signal?: AbortSignal) {
+    return this.request<{ ice_servers: RTCIceServer[] }>("GET", "/v2/calls/config", { signal });
   }
-  signal(conversationId: string, kind: SignalKind, data: unknown = null, to?: string) {
+  signal(conversationId: string, kind: SignalKind, data: unknown = null, to?: string, signal?: AbortSignal) {
     return this.request<{ count: number }>("POST", `/v2/conversations/${conversationId}/signal`, {
       body: { kind, data, to: to ?? null },
       retries: 2,
+      signal,
     });
   }
 

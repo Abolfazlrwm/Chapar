@@ -246,13 +246,28 @@ details summary { color: var(--muted); cursor: pointer; font-size: 0.9rem; }
 .call { position: fixed; inset: 0; z-index: 50; background: radial-gradient(circle at 50% 30%, #2b3d63, #0b1222); color: #fff; display: grid; place-items: center; }
 .call .remote { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
 .call .local { position: absolute; top: 16px; inset-inline-end: 16px; width: 180px; border-radius: 14px; box-shadow: var(--shadow); background: #000; transform: scaleX(-1); }
-.call-info { position: relative; display: grid; justify-items: center; gap: 8px; text-shadow: 0 1px 4px #000; }
+.call-info { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center; max-width: 90vw; overflow-wrap: anywhere; text-shadow: 0 1px 4px #000; }
 .call-info h2 { margin: 8px 0 0; }
 .call-actions { position: absolute; bottom: 40px; display: flex; gap: 18px; }
 .round { width: 60px; height: 60px; border-radius: 50%; border: 0; background: rgb(255 255 255 / 0.18); color: #fff; font-size: 1.4rem; }
 .round[aria-pressed="true"] { background: #fff; color: #111; }
 .round.hang { background: #e5484d; }
 .round.accept { background: #2fb36d; }
+.call-notice {
+  width: min(372px, calc(100vw - 32px)); max-height: calc(100% - 32px); overflow: auto;
+  margin: auto; padding: 22px; border: 1px solid var(--border); border-radius: 20px;
+  background: var(--panel); color: var(--text); text-align: start; box-shadow: var(--shadow);
+}
+.call-notice::backdrop { background: rgb(8 16 31 / 0.48); }
+.call-notice header, .call-notice footer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.call-notice header > span:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.92rem; }
+.call-notice h2 { margin: 18px 0 0; font-size: 1.13rem; line-height: 1.7; }
+.call-notice p { margin: 6px 0 0; color: inherit; opacity: 0.84; line-height: 1.85; }
+.call-notice footer { margin-top: 20px; justify-content: end; }
+.call-notice button { min-height: 44px; padding: 9px 18px; border-radius: 12px; border: none; font-weight: 600; }
+.call-notice .dismiss { background: var(--panel-2); }
+.call-notice .retry { background: var(--text); color: var(--panel); }
+.call-notice button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
 /* channels, bots, admin */
 .composer.readonly { text-align: center; color: var(--muted); padding: 14px; }
