@@ -154,6 +154,26 @@ async function send(page, text) {
 
 const snap = async (page, name) => shots && page.screenshot({ path: join(shots, `${name}.png`) });
 
+// Exercise real WebRTC on this machine without talking to external STUN/TURN servers.
+async function localCalls(page) {
+  await page.evaluate(() => {
+    window.RTCPeerConnection = class extends RTCPeerConnection {
+      constructor(config) {
+        super({ ...config, iceServers: [] });
+        window.currentPeer = this;
+      }
+    };
+  });
+}
+
+async function iceState(page, value) {
+  await page.evaluate((ice) => {
+    const pc = window.currentPeer;
+    Object.defineProperty(pc, "iceConnectionState", { configurable: true, value: ice });
+    pc.dispatchEvent(new Event("iceconnectionstatechange"));
+  }, value);
+}
+
 describe("Chapar 2 web client", () => {
   test("two people chat live, share an album, edit, switch themes and accounts, and send while offline", async () => {
     const alice = await user("alice");
@@ -259,6 +279,7 @@ describe("Chapar 2 web client", () => {
     await bob.page.locator('[data-testid^="conversation-"]').first().click();
 
     // Voice call: ring, accept, both sides connected, hang up.
+    await Promise.all([localCalls(alice.page), localCalls(bob.page)]);
     await alice.page.getByTestId("call-voice").click();
     await bob.page.getByTestId("call-accept").click({ timeout: 15_000 });
     await alice.page.getByTestId("call-status").filter({ hasText: /\d:\d\d/ }).waitFor({ timeout: 20_000 });
@@ -314,6 +335,101 @@ describe("Chapar 2 web client", () => {
     await alice.context.close();
     await bob.context.close();
   });
+
+  test("call failures: setup timeout, manual retry, transient and permanent disconnection", async (t) => {
+    const caller = await user("caller");
+    const callee = await user("callee");
+    t.after(() => Promise.all([caller.context.close(), callee.context.close()]));
+    const a = caller.page;
+    const b = callee.page;
+    const errors = [];
+    for (const page of [a, b]) page.on("pageerror", (err) => errors.push(err.message));
+    await signUp(caller, "آلیس");
+    await signUp(callee, "باب");
+    await a.getByTestId("search").fill(callee.username);
+    await a.getByTestId(`result-${callee.username}`).click();
+    await send(a, "تماس تصویری");
+    await b.locator('[data-testid^="conversation-"]').first().click();
+    await Promise.all([localCalls(a), localCalls(b)]);
+    await a.setViewportSize({ width: 340, height: 580 });
+    await a.clock.install();
+    const status = (page, hasText) => page.getByTestId("call-status").filter({ hasText }).waitFor({ timeout: 10_000 });
+
+    // Stall the first offer indefinitely. Neither endpoint receives a WebRTC failure event.
+    await a.evaluate(() => {
+      const proto = RTCPeerConnection.prototype;
+      const original = proto.createOffer;
+      proto.createOffer = function () {
+        proto.createOffer = original;
+        window.stalledTracks = this.getSenders().map((sender) => sender.track);
+        return new Promise(() => {});
+      };
+    });
+    await a.getByTestId("call-video").click();
+    await b.getByTestId("call-accept").click();
+    await a.waitForFunction(() => window.stalledTracks?.length === 2);
+    await a.clock.fastForward(25_100);
+    for (const page of [a, b]) {
+      await status(page, "تماس روی این شبکه برقرار نشد");
+      await page.getByRole("alertdialog").filter({ hasText: "شبکهٔ دیگری" }).waitFor();
+    }
+    assert.equal(await a.evaluate(() => window.stalledTracks.every((track) => track.readyState === "ended")), true);
+    assert.equal(await b.getByTestId("call-retry").count(), 0);
+    assert.equal(await a.getByRole("alertdialog").evaluate((node) => node.scrollWidth <= node.clientWidth), true);
+    await snap(a, "chapar2-call-failure");
+
+    // A new ring supersedes the callee's open notice. Only the caller starts a new attempt.
+    await a.getByTestId("call-retry").click();
+    await status(b, "تماس تصویری ورودی");
+    await b.getByTestId("call-accept").click();
+    await Promise.all([status(a, /\d:\d\d/), status(b, /\d:\d\d/)]);
+    await iceState(a, "disconnected");
+    await status(a, "در حال اتصال دوباره");
+    await a.clock.fastForward(4_000);
+    await iceState(a, "connected");
+    await a.clock.fastForward(13_000);
+    await status(a, /\d:\d\d/);
+    await iceState(a, "disconnected");
+    await a.clock.fastForward(12_100);
+    await Promise.all([status(a, "ارتباط در حین تماس قطع شد"), status(b, "ارتباط در حین تماس قطع شد")]);
+    await a.getByTestId("call-dismiss").click();
+    await b.keyboard.press("Escape");
+    await b.getByTestId("call").waitFor({ state: "detached" });
+
+    // Rejecting a voice call must not suggest a network error or a redial.
+    await a.getByTestId("call-voice").click();
+    await b.getByTestId("call-decline").click();
+    await status(a, "تماس رد شد");
+    assert.equal(await a.getByTestId("call-retry").count(), 0);
+    await a.getByTestId("call-dismiss").click();
+
+    // A permission refusal and a failed signalling request must not report an ICE failure.
+    await a.evaluate(() => {
+      const devices = navigator.mediaDevices;
+      const getMedia = devices.getUserMedia.bind(devices);
+      devices.getUserMedia = async () => {
+        devices.getUserMedia = getMedia;
+        throw new DOMException("Permission denied", "NotAllowedError");
+      };
+    });
+    await a.getByTestId("call-voice").click();
+    await status(a, "دسترسی به میکروفون ممکن نشد");
+    await a.evaluate(() => {
+      const original = window.fetch;
+      window.fetch = (url, options) => {
+        if (String(url).endsWith("/signal") && JSON.parse(options.body).kind === "ring") {
+          window.fetch = original;
+          return Promise.resolve(Response.json({ count: 0 }));
+        }
+        return original(url, options);
+      };
+    });
+    await a.getByTestId("call-retry").click();
+    await status(a, "برقراری تماس ممکن نشد");
+    assert.equal(await b.getByTestId("call-accept").count(), 0);
+    assert.deepEqual(errors, []);
+  });
+
   test("secret chat: text and photos are end-to-end encrypted and safety codes match", async () => {
     const alice = await user("salice");
     const bob = await user("sbob");
