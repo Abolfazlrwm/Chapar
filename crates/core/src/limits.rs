@@ -16,6 +16,10 @@ pub const PAGE_DEFAULT: u32 = 50;
 pub const PAGE_MAX: u32 = 200;
 pub const SEARCH_RESULTS_MAX: u32 = 20;
 pub const PREVIEW_MAX_CHARS: usize = 120;
+/// Size of an end-to-end encrypted message envelope.
+pub const ENCRYPTED_MAX_BYTES: usize = 48 * 1024;
+/// Device keys kept per account (oldest beyond this are dropped).
+pub const DEVICE_KEYS_MAX: i64 = 50;
 
 pub const SESSION_TTL_MS: i64 = 90 * 24 * 60 * 60 * 1000;
 /// A session's `last_seen_at`/`expires_at` are rewritten at most this often.

@@ -1,6 +1,6 @@
 {
   "name": "chapar",
-  "version": "2.0.0",
+  "version": "2.2.1",
   "private": true,
   "description": "Chapar — fast, lightweight self-hosted messenger (Rust on Cloudflare Workers)",
   "author": "Abolfazlrwm",
@@ -26,7 +26,8 @@
     "typecheck:web": "tsc -p web/tsconfig.json",
     "deploy": "node scripts/deploy.mjs",
     "migrate:v1": "node scripts/migrate-v1.mjs",
-    "vapid": "node scripts/generate-vapid.mjs"
+    "vapid": "node scripts/generate-vapid.mjs",
+    "turn": "node scripts/setup-turn.mjs"
   },
   "dependencies": {
     "preact": "11.3.0"

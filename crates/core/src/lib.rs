@@ -5,6 +5,7 @@
 //! callers pass those in so every rule here is deterministic and unit-testable.
 
 pub mod error;
+pub mod ice;
 pub mod ids;
 pub mod limits;
 pub mod media;

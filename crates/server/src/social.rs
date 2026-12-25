@@ -178,11 +178,22 @@ fn env_text(ctx: &Ctx, name: &str) -> Option<String> {
         .filter(|v| !v.trim().is_empty())
 }
 
-/// ICE servers for WebRTC. Public STUN by default; TURN if configured.
+/// ICE servers for WebRTC. Public STUN by default; a TURN relay when configured,
+/// either Cloudflare Realtime TURN (`TURN_KEY_ID` + `TURN_KEY_API_TOKEN`, short-lived
+/// credentials generated per call) or a fixed server (`TURN_URLS`, ...).
 pub async fn call_config(ctx: &Ctx) -> AppResult<Response> {
     let mut servers =
         vec![js!({ "urls": ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] })];
-    if let Some(urls) = env_text(ctx, "TURN_URLS") {
+    if let (Some(key_id), Some(token)) = (
+        env_text(ctx, "TURN_KEY_ID"),
+        env_text(ctx, "TURN_KEY_API_TOKEN"),
+    ) {
+        match cloudflare_turn(&key_id, &token).await {
+            Ok(relays) => servers.extend(relays),
+            // Calls still work on most networks with STUN only.
+            Err(error) => worker::console_error!("TURN credentials failed: {:?}", error.0),
+        }
+    } else if let Some(urls) = env_text(ctx, "TURN_URLS") {
         let urls: Vec<&str> = urls
             .split(',')
             .map(str::trim)
@@ -195,6 +206,39 @@ pub async fn call_config(ctx: &Ctx) -> AppResult<Response> {
         }));
     }
     json(&js!({ "ice_servers": servers }), 200)
+}
+
+/// Asks Cloudflare Realtime TURN for credentials valid for one day.
+async fn cloudflare_turn(key_id: &str, token: &str) -> AppResult<Vec<serde_json::Value>> {
+    use worker::{Fetch, Headers, Method, RequestInit};
+    const TTL_SECONDS: u32 = 24 * 60 * 60;
+    let headers = Headers::new();
+    headers.set("authorization", &format!("Bearer {token}"))?;
+    headers.set("content-type", "application/json")?;
+    let mut init = RequestInit::new();
+    init.with_method(Method::Post)
+        .with_headers(headers)
+        .with_body(Some(js!({ "ttl": TTL_SECONDS }).to_string().into()));
+    let url = format!(
+        "https://rtc.live.cloudflare.com/v1/turn/keys/{}/credentials/generate-ice-servers",
+        key_id.trim()
+    );
+    let mut response = Fetch::Request(Request::new_with_init(&url, &init)?)
+        .send()
+        .await?;
+    if !(200..300).contains(&response.status_code()) {
+        return Err(ApiError::new(
+            chapar_core::ErrorCode::Internal,
+            format!("TURN service answered {}", response.status_code()),
+        )
+        .into());
+    }
+    let body: serde_json::Value = response.json().await?;
+    // STUN entries are already in the default list.
+    Ok(chapar_core::ice::normalize(&body)
+        .into_iter()
+        .filter(|server| server["username"].is_string())
+        .collect())
 }
 
 // ---------- polling updates (bots and clients without WebSockets) ----------

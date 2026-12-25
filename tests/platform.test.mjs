@@ -3,7 +3,7 @@
 // stories and administration.
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
+import { createECDH, randomBytes } from "node:crypto";
 import { ADMIN_USERNAME, BASE, api, clientId, connect, isEvent, mf, register, startServer, stopServer } from "./harness.mjs";
 
 before(startServer);
@@ -218,5 +218,78 @@ describe("Chapar 2 platform", () => {
       (await api("POST", `/v2/admin/accounts/${admin.account.id}/disable`, { token: admin.token, body: { disabled: true } })).status,
       400,
     );
+  });
+  test("secret chats: device keys, ciphertext only, no edits", async () => {
+    const alice = await register("sca");
+    const bob = await register("scb");
+    const deviceKey = () => createECDH("prime256v1").generateKeys().toString("base64url");
+    const aliceKey = deviceKey();
+
+    assert.equal((await api("PUT", "/v2/keys", { token: alice.token, body: { public_key: "bm90LWEta2V5" } })).status, 400);
+    const registered = await api("PUT", "/v2/keys", { token: alice.token, body: { public_key: aliceKey } });
+    assert.equal(registered.status, 200, JSON.stringify(registered.body));
+    assert.equal(registered.body.active, true);
+    assert.equal((await api("PUT", "/v2/keys", { token: bob.token, body: { public_key: deviceKey() } })).status, 200);
+    const published = await api("GET", `/v2/keys/${alice.account.id}`, { token: bob.token });
+    assert.deepEqual(published.body.map((key) => [key.public_key, key.active]), [[aliceKey, true]]);
+    assert.equal((await api("GET", "/v2/keys/01JNOSUCHACCOUNT0000000000", { token: bob.token })).status, 404);
+
+    const created = await api("POST", "/v2/conversations", { token: alice.token, body: { kind: "secret", peer_id: bob.account.id } });
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    assert.equal(created.body.kind, "direct");
+    assert.equal(created.body.secret, true);
+    assert.equal(created.body.peer.id, bob.account.id);
+    const again = await api("POST", "/v2/conversations", { token: bob.token, body: { kind: "secret", peer_id: alice.account.id } });
+    assert.equal(again.status, 200);
+    assert.equal(again.body.id, created.body.id);
+    const plain = await api("POST", "/v2/conversations", { token: alice.token, body: { kind: "direct", peer_id: bob.account.id } });
+    assert.notEqual(plain.body.id, created.body.id);
+    assert.equal(plain.body.secret, false);
+    assert.equal((await api("POST", "/v2/conversations", { token: alice.token, body: { kind: "secret", peer_id: alice.account.id } })).status, 400);
+
+    const id = created.body.id;
+    const leaked = await api("POST", `/v2/conversations/${id}/messages`, { token: alice.token, body: { client_id: clientId(), text: "plain" } });
+    assert.equal(leaked.status, 400);
+    const mixed = await api("POST", `/v2/conversations/${id}/messages`, {
+      token: alice.token,
+      body: { client_id: clientId(), text: "plain", encrypted: '{"v":1}' },
+    });
+    assert.equal(mixed.status, 400);
+    const misplaced = await api("POST", `/v2/conversations/${plain.body.id}/messages`, {
+      token: alice.token,
+      body: { client_id: clientId(), encrypted: '{"v":1}' },
+    });
+    assert.equal(misplaced.status, 400);
+
+    const live = await connect(bob.token);
+    const envelope = JSON.stringify({ v: 1, f: "fp", s: "c2FsdA", i: "aXY", c: "Y2lwaGVy", k: { fp: "d3JhcHBlZA" } });
+    const sent = await api("POST", `/v2/conversations/${id}/messages`, {
+      token: alice.token,
+      body: { client_id: clientId(), encrypted: envelope },
+    });
+    assert.equal(sent.status, 201, JSON.stringify(sent.body));
+    assert.equal(sent.body.text, null);
+    assert.equal(sent.body.encrypted, envelope);
+    const event = await live.waitFor(isEvent("message.new", (e) => e.message.id === sent.body.id), "secret message");
+    assert.equal(event.event.message.encrypted, envelope);
+    live.close();
+
+    const page = await api("GET", `/v2/conversations/${id}/messages`, { token: bob.token });
+    assert.equal(page.body.messages.at(-1).encrypted, envelope);
+    const listed = (await api("GET", "/v2/conversations", { token: bob.token })).body.find((c) => c.id === id);
+    assert.equal(listed.secret, true);
+    assert.equal(listed.last_message.preview, "");
+
+    const edit = await api("PATCH", `/v2/conversations/${id}/messages/${sent.body.seq}`, { token: alice.token, body: { text: "x" } });
+    assert.equal(edit.status, 400);
+    const removed = await api("DELETE", `/v2/conversations/${id}/messages/${sent.body.seq}`, { token: alice.token });
+    assert.equal(removed.status, 200);
+    assert.ok(removed.body.deleted_at);
+    assert.equal(removed.body.encrypted, undefined);
+
+    // Logging out keeps the key (older messages stay verifiable) but marks it inactive.
+    assert.equal((await api("DELETE", "/v2/sessions/current", { token: alice.token })).status, 204);
+    const after = await api("GET", `/v2/keys/${alice.account.id}`, { token: bob.token });
+    assert.deepEqual(after.body.map((key) => [key.public_key, key.active]), [[aliceKey, false]]);
   });
 });

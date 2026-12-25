@@ -164,9 +164,64 @@ pub fn search_prefix(raw: &str) -> Option<String> {
     valid.then_some(term)
 }
 
+/// Validates an end-to-end encrypted envelope: printable ASCII (JSON with base64url
+/// fields) within the size limit. The content itself is opaque to the server.
+pub fn encrypted(raw: &str) -> ApiResult<String> {
+    if raw.is_empty() || raw.len() > ENCRYPTED_MAX_BYTES {
+        return Err(ApiError::bad_request(format!(
+            "encrypted must be 1-{ENCRYPTED_MAX_BYTES} bytes"
+        )));
+    }
+    if !raw.bytes().all(|b| (0x20..0x7F).contains(&b)) {
+        return Err(ApiError::bad_request("encrypted must be printable ASCII"));
+    }
+    Ok(raw.to_string())
+}
+
+/// Validates a device public key: an uncompressed P-256 point (65 bytes starting
+/// with 0x04) encoded as base64url without padding.
+pub fn device_public_key(raw: &str) -> ApiResult<String> {
+    use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+    use base64::Engine;
+    let invalid =
+        || ApiError::bad_request("public_key must be an uncompressed P-256 key (base64url)");
+    let bytes = URL_SAFE_NO_PAD.decode(raw.trim()).map_err(|_| invalid())?;
+    if bytes.len() != 65 || bytes[0] != 0x04 || p256::PublicKey::from_sec1_bytes(&bytes).is_err() {
+        return Err(invalid());
+    }
+    Ok(raw.trim().to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn encrypted_envelopes() {
+        assert!(encrypted(r#"{"v":1,"c":"AbC-_"}"#).is_ok());
+        assert!(encrypted("").is_err());
+        assert!(encrypted("line\nbreak").is_err());
+        assert!(encrypted("ب").is_err());
+        assert!(encrypted(&"a".repeat(ENCRYPTED_MAX_BYTES)).is_ok());
+        assert!(encrypted(&"a".repeat(ENCRYPTED_MAX_BYTES + 1)).is_err());
+    }
+
+    #[test]
+    fn device_keys() {
+        use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+        use base64::Engine;
+        use p256::elliptic_curve::sec1::ToEncodedPoint;
+        let secret = p256::SecretKey::from_slice(&[7u8; 32]).unwrap();
+        let point = secret.public_key().to_encoded_point(false);
+        let good = URL_SAFE_NO_PAD.encode(point.as_bytes());
+        assert_eq!(device_public_key(&good).unwrap(), good);
+        let mut off_curve = point.as_bytes().to_vec();
+        off_curve[64] ^= 1;
+        assert!(device_public_key(&URL_SAFE_NO_PAD.encode(&off_curve)).is_err());
+        let compressed = secret.public_key().to_encoded_point(true);
+        assert!(device_public_key(&URL_SAFE_NO_PAD.encode(compressed.as_bytes())).is_err());
+        assert!(device_public_key("not base64!").is_err());
+    }
 
     #[test]
     fn usernames() {

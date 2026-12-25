@@ -5,7 +5,7 @@ members = ["crates/core", "crates/server"]
 exclude = ["apps"]
 
 [workspace.package]
-version = "2.0.0"
+version = "2.2.1"
 edition = "2021"
 rust-version = "1.80"
 authors = ["Abolfazlrwm"]

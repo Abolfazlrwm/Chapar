@@ -20,6 +20,8 @@
 | `npm run deploy` | استقرار روی Cloudflare (پایین را ببینید) |
 | `npm run migrate:v1` | انتقال داده از نسخهٔ ۱ |
 | `npm run vapid` | تولید کلید اعلان (VAPID) |
+| `npm run turn -- <id> <token>` | فعال‌سازی TURN کلادفلر برای تماس |
+| `apps/android/gradlew connectedDebugAndroidTest` | آزمون سرویس اعلان روی گوشی یا شبیه‌ساز اندروید |
 | `cargo fmt --all` | قالب‌بندی کد Rust |
 | `cargo clippy -p chapar-server --target wasm32-unknown-unknown -- -D warnings` | بررسی کیفیت کد سرور |
 
@@ -55,7 +57,8 @@ Worker را می‌سازد و منتشر می‌کند و کلیدهای لاز
 | `VAPID_PRIVATE_KEY` | Secret | فعال‌سازی اعلان |
 | `VAPID_SUBJECT` | Secret/Var | نشانی تماس برای سرویس اعلان، مثل `mailto:you@example.com` |
 | `ADMIN_USERNAMES` | Secret/Var | نام کاربری مدیران، جدا با ویرگول |
-| `TURN_URLS`، `TURN_USERNAME`، `TURN_CREDENTIAL` | Secret | سرور TURN اختیاری برای تماس |
+| `TURN_KEY_ID`، `TURN_KEY_API_TOKEN` | Secret | TURN کلادفلر برای تماس پشت شبکه‌های محدود (با `npm run turn`) |
+| `TURN_URLS`، `TURN_USERNAME`، `TURN_CREDENTIAL` | Secret | یا یک سرور TURN دیگر با اعتبار ثابت |
 
 ## انتشار نسخه
 
@@ -91,3 +94,32 @@ Worker را می‌سازد و منتشر می‌کند و کلیدهای لاز
 | `apps/desktop/src-tauri/` | برنامهٔ ویندوز |
 | `apps/android/` | برنامهٔ اندروید |
 | `tests/` | آزمون‌های سرتاسری |
+
+## تماس پشت شبکه‌های محدود (TURN)
+
+تماس‌ها به‌طور پیش‌فرض مستقیم و با STUN هستند. برای پیام‌ها، کانال‌ها، فایل‌ها و استوری نیازی به رله نیست.
+بعضی شبکه‌ها اتصال مستقیم تماس را محدود می‌کنند. **اگر کارت بانکی ندارید یا نمی‌خواهید هزینه کنید، از این بخش بگذرید.**
+حتی برای سهمیهٔ رایگان رله ممکن است واردکردن روش پرداخت لازم باشد و مصرف بیشتر هزینه داشته باشد.
+فقط در صورت تصمیم به فعال‌سازی رله و پس از بررسی شرایط پرداخت ارائه‌دهنده:
+
+1. در داشبورد Cloudflare به **Realtime → TURN Server** بروید و **Create** را بزنید.
+2. شناسهٔ کلید (Turn Token ID) و توکن API آن را بردارید.
+3. اجرا کنید:
+
+   ```
+   npm run turn -- <Turn Token ID> <API Token>
+   ```
+
+اسکریپت ابتدا کلید را با کلادفلر آزمایش می‌کند و سپس آن را به‌صورت Secret روی Worker ذخیره می‌کند. سرور برای
+هر تماس اعتبار یک‌روزه می‌سازد، پس خود کلید هرگز به برنامه‌ها نمی‌رسد. به‌روزرسانی برنامه‌ها لازم نیست.
+
+## امضای دیجیتال نصب‌کنندهٔ ویندوز
+
+برای حذف هشدار SmartScreen، یک گواهی امضای کد (Authenticode، ترجیحاً از نوع OV یا EV) لازم است. این گواهی
+رایگان نیست. پس از تهیهٔ فایل `.pfx`:
+
+1. محتوای آن را به base64 تبدیل کنید: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("cert.pfx"))`
+2. در تنظیمات مخزن دو Secret بسازید: `WINDOWS_CERTIFICATE` (خروجی بالا) و `WINDOWS_CERTIFICATE_PASSWORD`.
+
+از آن پس کار `apps` برنامه و نصب‌کننده را خودکار امضا می‌کند و برچسب زمانی می‌زند. بدون این دو Secret، ساخت
+مثل قبل و بدون امضا انجام می‌شود.

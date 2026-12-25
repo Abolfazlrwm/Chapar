@@ -18,5 +18,16 @@ week.
   restricted to known push services.
 - Ending a session closes its live connections and removes its push subscriptions.
 
-Messages are protected in transit (TLS) and at rest by Cloudflare, but ordinary chats are **not**
-end-to-end encrypted: the server operator can read them.
+## Secret chats (end-to-end encryption)
+
+- Each device has a P-256 key pair; the private key is non-extractable and stays in IndexedDB. Only
+  public keys are published (`PUT /v2/keys`).
+- A message is encrypted with a random AES-256-GCM key, wrapped for every active device of both
+  people with ECDH + HKDF-SHA-256. The ciphertext is bound to the conversation, sender and client id.
+- Files are encrypted chunk by chunk on the device; the server sees only an opaque file and its size.
+- A 60-digit safety code lets both people detect key substitution by the server.
+- Limitations: static device keys (no forward secrecy / ratchet yet), and metadata such as who talks
+  to whom, when, and file sizes remains visible to the server.
+
+Ordinary (non-secret) chats are protected in transit (TLS) and at rest by Cloudflare, but they are
+**not** end-to-end encrypted: the server operator can read them.

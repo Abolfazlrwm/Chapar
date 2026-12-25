@@ -110,6 +110,9 @@ pub struct LastMessage {
 pub struct ConversationView {
     pub id: String,
     pub kind: ConversationKind,
+    /// End-to-end encrypted direct conversation ("secret chat").
+    #[serde(default)]
+    pub secret: bool,
     pub title: Option<String>,
     /// Public `#handle` of a channel.
     pub handle: Option<String>,
@@ -145,6 +148,9 @@ pub struct MessageView {
     pub client_id: String,
     /// Message text or caption; `None` for attachment-only and deleted messages.
     pub text: Option<String>,
+    /// End-to-end encrypted envelope (secret chats only). Opaque to the server.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub encrypted: Option<String>,
     /// Photos, videos, files and voice notes. More than one forms an album.
     #[serde(default)]
     pub attachments: Vec<AttachmentView>,
@@ -246,6 +252,12 @@ pub struct LoginRequest {
 }
 
 #[derive(Clone, Debug, Deserialize)]
+pub struct ChangePasswordRequest {
+    pub current_password: String,
+    pub new_password: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
 pub struct UpdateMeRequest {
     pub display_name: Option<String>,
 }
@@ -265,6 +277,10 @@ pub enum CreateConversationRequest {
         handle: Option<String>,
         description: Option<String>,
     },
+    /// End-to-end encrypted direct conversation.
+    Secret {
+        peer_id: String,
+    },
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -281,6 +297,9 @@ pub struct SendMessageRequest {
     /// Ids of finished uploads owned by the sender.
     #[serde(default)]
     pub attachments: Vec<String>,
+    /// End-to-end encrypted envelope; required in secret chats, where `text` must be empty.
+    #[serde(default)]
+    pub encrypted: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -360,6 +379,9 @@ pub struct PushPayload {
     pub attachment_kind: Option<crate::media::MediaKind>,
     pub attachment_count: i64,
     pub at: i64,
+    /// The message is end-to-end encrypted; there is no preview. Omitted when false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub secret: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -403,6 +425,22 @@ pub struct StoryView {
 pub struct StoryGroup {
     pub account: AccountView,
     pub stories: Vec<StoryView>,
+}
+
+/// Public key of one of an account's devices, used for end-to-end encryption.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct DeviceKeyView {
+    /// Uncompressed P-256 public key, base64url without padding.
+    pub public_key: String,
+    /// The device still has a valid session; new messages are encrypted only for active keys.
+    pub active: bool,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct RegisterKeyRequest {
+    pub public_key: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -511,6 +549,9 @@ mod tests {
         let group: CreateConversationRequest =
             serde_json::from_str(r#"{"kind":"group","title":"T","member_ids":[]}"#).unwrap();
         assert!(matches!(group, CreateConversationRequest::Group { .. }));
+        let secret: CreateConversationRequest =
+            serde_json::from_str(r#"{"kind":"secret","peer_id":"X"}"#).unwrap();
+        assert!(matches!(secret, CreateConversationRequest::Secret { .. }));
         assert!(serde_json::from_str::<CreateConversationRequest>(r#"{"kind":"x"}"#).is_err());
     }
 

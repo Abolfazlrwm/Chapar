@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Abolfazlrwm
 // Music player with a queue, shared across the whole app.
 import type { Api } from "./api";
+import { isSecret, secretMediaUrl } from "./e2ee";
 import { mediaUrl } from "./links";
 import { Store } from "./store";
 import type { Attachment } from "./types";
@@ -76,7 +77,7 @@ export class Player {
   private async load() {
     const item = this.current;
     if (!item) return;
-    this.audio.src = await mediaUrl(this.api, item.id);
+    this.audio.src = isSecret(item) ? await secretMediaUrl(this.api, item) : await mediaUrl(this.api, item.id);
     this.audio.playbackRate = this.store.get().rate;
     if ("mediaSession" in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({ title: item.name, artist: "چاپار" });

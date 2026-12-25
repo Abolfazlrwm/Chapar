@@ -40,4 +40,5 @@ new_sqlite_classes = ["MediaStore"]
 #   VAPID_PRIVATE_KEY  optional; enables Web Push (npm run vapid).
 #   VAPID_SUBJECT      optional contact, e.g. mailto:admin@example.com
 #   ADMIN_USERNAMES    comma-separated usernames with access to /v2/admin
-#   TURN_URLS, TURN_USERNAME, TURN_CREDENTIAL  optional TURN relay for calls
+#   TURN_KEY_ID, TURN_KEY_API_TOKEN  Cloudflare Realtime TURN for calls (npm run turn)
+#   TURN_URLS, TURN_USERNAME, TURN_CREDENTIAL  or any other TURN relay with fixed credentials

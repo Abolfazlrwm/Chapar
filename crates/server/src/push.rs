@@ -208,6 +208,7 @@ async fn try_notify(
             attachment_kind: message.attachments.first().map(|a| a.kind),
             attachment_count: message.attachments.len() as i64,
             at: message.created_at,
+            secret: message.encrypted.is_some(),
         };
         match send(&config, &target, &payload, conversation_id).await {
             Ok(404) | Ok(410) => {
