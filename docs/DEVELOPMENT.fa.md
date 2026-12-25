@@ -21,7 +21,7 @@
 | `npm run migrate:v1` | انتقال داده از نسخهٔ ۱ |
 | `npm run vapid` | تولید کلید اعلان (VAPID) |
 | `npm run turn -- <id> <token>` | فعال‌سازی TURN کلادفلر برای تماس |
-| `apps/android/gradlew connectedDebugAndroidTest` | آزمون سرویس اعلان روی گوشی یا شبیه‌ساز اندروید |
+| `apps/android/gradlew connectedDebugAndroidTest` | آزمون سرویس اعلان و دکمهٔ بازگشت روی گوشی یا شبیه‌ساز اندروید |
 | `cargo fmt --all` | قالب‌بندی کد Rust |
 | `cargo clippy -p chapar-server --target wasm32-unknown-unknown -- -D warnings` | بررسی کیفیت کد سرور |
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.2 — دکمهٔ بازگشت در Android 16
+
+- در Android 16، دکمه یا حرکت بازگشت داخل یک گفتگو کل برنامه را می‌بست. حالا به فهرست گفتگوها برمی‌گردد.
+- بازگشت در Android 15 و قدیمی‌تر مثل قبل کار می‌کند. نسخهٔ ویندوز و سرور تغییری در رفتار ندارند.
+
+**Android:** on Android 16, back inside a chat returns to the chat list instead of closing the app. Android 15 and older, the Windows app and the server behave as before.
+
 ## 2.2.1 — وضعیت روشن‌تر تماس صوتی و تصویری
 
 - اگر تماس بعد از پاسخ تا ۲۵ ثانیه وصل نشود، چاپار به‌جای انتظار نامحدود، پیام «تماس روی این شبکه برقرار نشد» و راهنمای کوتاه نشان می‌دهد.
