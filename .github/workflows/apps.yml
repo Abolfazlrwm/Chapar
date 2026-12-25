@@ -124,9 +124,17 @@ jobs:
           path: apps/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-  # Runs the background message service on a real Android 14 system image and checks
-  # the notifications it shows (apps/android/app/src/androidTest).
+  # Runs the app on real Android 14 and 16 system images (apps/android/app/src/androidTest):
+  # the notifications the background message service shows, and where back leads. Android 16
+  # delivers back to apps that target it in a different way.
   android-device-test:
+    name: android-device-test (Android ${{ matrix.android }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { android: 14, api: 34, image: default }
+          - { android: 16, api: 36, image: google_apis }
     # After the APK build, so Gradle dependencies come from its cache instead of being
     # downloaded twice in parallel (Maven Central rate-limits that).
     needs: android
@@ -151,12 +159,12 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - run: chmod +x apps/android/gradlew
-      - name: Device tests on Android 14
+      - name: Device tests
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
-          target: default
+          target: ${{ matrix.image }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           working-directory: apps/android
@@ -164,7 +172,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: android-device-test-report
+          name: android-device-test-report-${{ matrix.android }}
           path: apps/android/app/build/reports/androidTests
 
   release:

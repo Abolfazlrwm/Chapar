@@ -2,6 +2,7 @@
 package app.chapar.android;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
@@ -20,6 +21,8 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import androidx.webkit.WebViewAssetLoader;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +43,8 @@ public class MainActivity extends Activity {
     private boolean askedForNotifications;
     /** Conversation to open from a notification tap, waiting for the web client. */
     private volatile String launchTarget = "";
+    /** Set on Android 16 and later while back has a page to return to. */
+    private OnBackInvokedCallback pageBack;
 
     /** True while the user is looking at the app (the web client notifies by itself). */
     static boolean isInForeground() {
@@ -74,6 +79,11 @@ public class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return assets.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
+            public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+                updatePageBack();
             }
 
             @Override
@@ -278,6 +288,27 @@ public class MainActivity extends Activity {
         web.saveState(outState);
     }
 
+    /**
+     * Android 16 no longer calls onBackPressed: back goes to a registered callback, or leaves the
+     * app when there is none. One is registered only while the web client has a page to go back to,
+     * so back on the first page stays with the system.
+     */
+    private void updatePageBack() {
+        if (Build.VERSION.SDK_INT < 36) {
+            return;
+        }
+        OnBackInvokedDispatcher dispatcher = getOnBackInvokedDispatcher();
+        if (web.canGoBack() && pageBack == null) {
+            pageBack = web::goBack;
+            dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, pageBack);
+        } else if (!web.canGoBack() && pageBack != null) {
+            dispatcher.unregisterOnBackInvokedCallback(pageBack);
+            pageBack = null;
+        }
+    }
+
+    /** Back before Android 16; updatePageBack covers later versions. */
+    @SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {
         if (web.canGoBack()) {
