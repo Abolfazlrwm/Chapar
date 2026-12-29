@@ -1,6 +1,6 @@
 # Third-party components
 
-Chapar is proprietary (see LICENSE). It uses these open-source components, which keep their own
+Chapar is released under the MIT License (see LICENSE). It uses these open-source components, which keep their own
 licenses (full texts ship with each package):
 
 | Component | License |

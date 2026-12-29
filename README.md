@@ -9,7 +9,7 @@
 [![CI](https://github.com/Abolfazlrwm/Chapar/actions/workflows/ci.yml/badge.svg)](https://github.com/Abolfazlrwm/Chapar/actions/workflows/ci.yml)
 [![Apps](https://github.com/Abolfazlrwm/Chapar/actions/workflows/apps.yml/badge.svg)](https://github.com/Abolfazlrwm/Chapar/actions/workflows/apps.yml)
 [![Release](https://img.shields.io/github/v/release/Abolfazlrwm/Chapar?label=release)](https://github.com/Abolfazlrwm/Chapar/releases/latest)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-c0392b)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Rust](https://img.shields.io/badge/server-Rust%20%2B%20WebAssembly-dea584)](crates)
 
 [دانلود](https://github.com/Abolfazlrwm/Chapar/releases/latest) ·
@@ -66,8 +66,6 @@
 
 ## راه‌اندازی سرور
 
-> استفاده و راه‌اندازی چاپار فقط با **اجازهٔ کتبی صاحب اثر** مجاز است ([مجوز](LICENSE)).
-
 ۱. در Cloudflare یک API Token با دسترسی Workers و D1 بسازید.
 ۲. در تنظیمات مخزن، Secretهای `CLOUDFLARE_API_TOKEN` و `CLOUDFLARE_ACCOUNT_ID` را بگذارید.
 ۳. در زبانهٔ Actions کار **deploy** را با نام کاربری مدیر اجرا کنید.
@@ -102,8 +100,7 @@ npm run migrate:v1 -- --db <نام پایگاه نسخهٔ ۱> --to https://<س�
 
 ## مجوز
 
-**© ۲۰۲۶ Abolfazlrwm — همهٔ حقوق محفوظ است.** هرگونه استفاده، کپی، تغییر، انتشار یا راه‌اندازی فقط با اجازهٔ
-کتبی صاحب اثر مجاز است. [متن مجوز](LICENSE)
+چاپار با مجوز [MIT](LICENSE) منتشر شده است.
 
 </div>
 
@@ -125,5 +122,4 @@ from 1.x · offline-first client built for unreliable networks.
 **Docs:** [Architecture](docs/ARCHITECTURE.fa.md) · [Development](docs/DEVELOPMENT.fa.md) ·
 [API reference](docs/API.md) · [Security](SECURITY.md)
 
-**License:** Copyright (c) 2026 Abolfazlrwm. **All rights reserved.** Any use, copying, modification,
-hosting or distribution requires the owner's prior written permission — see [LICENSE](LICENSE).
+**License:** [MIT](LICENSE).
