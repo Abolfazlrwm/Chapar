@@ -10,5 +10,4 @@ Thanks for helping! Before opening a pull request:
 Keep requests cheap for the free Cloudflare plan: avoid new idle requests and extra D1 writes per
 message. New D1 changes go into a new file in `crates/server/migrations/`.
 
-Chapar is proprietary software. By contributing you grant the owner the rights described in section 4 of
-[LICENSE](LICENSE); contributing does not give you any right to use the software.
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

@@ -4,8 +4,7 @@ Reference for client and bot developers. Every endpoint lives under the `/v2/` p
 origin (for example `https://chapar.example.workers.dev/v2/health`). `v2` is the protocol version and is
 independent of the application version.
 
-> Chapar is proprietary software. Using this API against a server you do not operate requires the
-> permission of that server's operator. See [LICENSE](../LICENSE).
+> Using this API against a server you do not operate requires the permission of that server's operator.
 
 ## Contents
 

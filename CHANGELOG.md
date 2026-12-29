@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- مجوز چاپار به [MIT](LICENSE) تغییر کرد.
+
+**License:** Chapar is now released under the MIT License.
+
 ## 2.2.2 — دکمهٔ بازگشت در Android 16
 
 - در Android 16، دکمه یا حرکت بازگشت داخل یک گفتگو کل برنامه را می‌بست. حالا به فهرست گفتگوها برمی‌گردد.
